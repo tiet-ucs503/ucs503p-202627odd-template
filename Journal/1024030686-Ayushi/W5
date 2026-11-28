@@ -1,0 +1,54 @@
+## Week 5 — System Refinement, Live Deployment and Project Completion
+
+### 1. Prototype Development and Functional Enhancements
+
+- Worked towards completing the CityServe marketplace by refining the functionalities available to customers, vendors and administrators.
+- Consolidated the database architecture into six essential entities: `users`, `categories`, `vendors`, `offerings`, `orders` and `reviews`.
+- Established a common offering structure to accommodate both service listings and product listings within the marketplace.
+- Streamlined the transaction mechanism by incorporating product purchases and service bookings into a single order management system.
+- Refined the order processing mechanism to support appropriate transitions between pending, approved, completed, rejected and cancelled states.
+- Enhanced application security by implementing permission-based access and resource ownership verification.
+- Incorporated backend validation to prevent unauthorized or invalid modifications to order statuses.
+- Improved the feedback mechanism by allowing customers to submit a single review only after successful order completion.
+- Refined the authentication mechanism using JWT access and refresh tokens, with secure refresh token storage through HttpOnly cookies.
+- Enhanced vendor onboarding by ensuring proper storage of business descriptions, addresses, geographical coordinates and city information.
+- Resolved database relationship and Sequelize association issues to maintain consistency while fetching interconnected records.
+- Improved the visual representation of order progress for better usability and clarity.
+- Incorporated local business and vendor information from Patiala to make the platform more relevant to its intended users.
+- Integrated Mapbox for geographical features and Razorpay for payment processing, including demonstration alternatives where necessary.
+
+### 2. Quality Assurance and System Evaluation
+
+- Performed functional testing of the primary modules to identify and resolve inconsistencies.
+- Validated the application from the perspectives of customers, vendors and administrators.
+- Completed TypeScript verification across the client-side and server-side components.
+- Confirmed successful compilation of the Next.js application for production.
+- Examined API communication and data exchange between the frontend and backend.
+- Verified authentication, order processing, vendor operations and review submission functionalities.
+
+### 3. Production Hosting and Accessibility
+
+- Published the frontend application through Vercel to enable public accessibility.
+- Hosted the backend services on Render to support server-side operations and API requests.
+- Configured communication between the independently hosted application components.
+- Verified the functioning of the integrated system in the live deployment environment.
+
+### 4. Technical Reporting and Final Deliverables
+
+- Contributed to updating the technical documentation according to the completed system implementation.
+- Organized information regarding system architecture, database relationships, application modules and security mechanisms.
+- Assisted in preparing the final Software Engineering project report, including references and technical descriptions.
+- Collaborated on developing the final presentation for Team Cyphers.
+- Consolidated the project's objectives, implementation methodology, testing outcomes, deployment strategy and potential future improvements for the final evaluation.
+
+### 5. Knowledge and Experience Gained
+
+- Developed a better understanding of full-stack application development and production deployment.
+- Strengthened practical knowledge of relational database management and ORM associations.
+- Gained experience in implementing secure authentication and role-specific authorization.
+- Understood the importance of backend validation, systematic testing and error handling.
+- Improved collaborative development, technical documentation and project presentation skills.
+
+### 6. Weekly Outcome
+
+By the conclusion of Week 5, our team successfully transformed CityServe into an operational and publicly accessible marketplace prototype. The application supports essential business operations, including vendor registration, product and service discovery, order management, customer feedback and administrative supervision. This week primarily focused on improving system reliability, strengthening security, completing deployment and preparing the project for its final academic evaluation.
