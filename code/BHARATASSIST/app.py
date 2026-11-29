@@ -1002,6 +1002,16 @@ def simplify_document(text):
 
 
 # ============================================================
+# HEALTH CHECK
+# ============================================================
+
+@app.route("/healthz")
+def healthz():
+    """Health check endpoint for Render, cloud monitors, and container orchestrators."""
+    return jsonify({"status": "healthy", "service": "BharatAssist"}), 200
+
+
+# ============================================================
 # HOME
 # ============================================================
 
@@ -2870,9 +2880,10 @@ def api_assistant():
             language = "English"
 
         # ----------------------------------------------------
-        # 1. PII Redaction
+        # 1. PII Redaction & Typo Normalization
         # ----------------------------------------------------
         sanitized_question, pii_count = redact.redact_pii(question, user=session.get("user"))
+        sanitized_question = matcher.normalize_query_typos(sanitized_question)
 
         # ----------------------------------------------------
         # ----------------------------------------------------
@@ -2924,7 +2935,8 @@ def api_assistant():
         if match_status == "unsupported":
             session["active_service"] = None
             is_grounded = False
-            answer = llm.get_not_found_response(language=language)
+            answer = match_result.get("answer") or llm.get_not_found_response(language=language)
+            sources = match_result.get("sources", [])
 
         elif match_status == "clarification_needed":
             session["active_service"] = None

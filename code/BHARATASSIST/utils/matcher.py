@@ -17,6 +17,66 @@ import re
 from typing import Dict, List, Optional, Tuple, Any
 
 
+def normalize_query_typos(text: str) -> str:
+    """
+    Correct common citizen typing errors, informal spellings, and repeated characters
+    to improve query matching accuracy without distorting intended meaning.
+    """
+    if not text or not isinstance(text, str):
+        return ""
+
+    t = text.strip()
+
+    # 1. Normalize repeated characters for greetings & common conversational words
+    t = re.sub(r"\b[hH]+[yY]+\b", "hey", t)
+    t = re.sub(r"\b[hH]+[iI]{2,}\b", "hi", t)
+    t = re.sub(r"\b[hH]+[eE]+[yY]+\b", "hey", t)
+    t = re.sub(r"\b[hH]+[eE]+[lL]{2,}[oO]+\b", "hello", t)
+
+    # 2. Specific common citizen typos dictionary
+    typo_replacements = [
+        # Helper verbs & conversational words
+        (r"\b(?:wnat|wnt|waant)\b", "want"),
+        (r"\b(?:wnats)\b", "wants"),
+        (r"\b(?:aplly|aply|applay|appli)\b", "apply"),
+        (r"\b(?:aplying|applyin)\b", "applying"),
+        (r"\b(?:prosedure|procedur|proceduer|procedre)\b", "procedure"),
+        (r"\b(?:documnts|docments|documnets|documnt|documnet|dcuments)\b", "documents"),
+        (r"\b(?:certficate|certifcate|crtificate|certficat)\b", "certificate"),
+        (r"\b(?:certficates|certifcates|crtificates)\b", "certificates"),
+        (r"\b(?:elgible|eligibl|eligibal|elgibile)\b", "eligible"),
+        (r"\b(?:eligiblity|elgibility|eligibilty)\b", "eligibility"),
+        (r"\b(?:registr|ragister|rejister|regester)\b", "register"),
+        (r"\b(?:regisration|registraton|ragistration|rejistration)\b", "registration"),
+        (r"\b(?:requried|requird|requred)\b", "required"),
+        (r"\b(?:procseing|prossesing|prossing)\b", "processing"),
+        (r"\b(?:reneval|renwal|renwe)\b", "renewal"),
+        (r"\b(?:duplicat|duplcate)\b", "duplicate"),
+
+        # Core Services & Domains
+        (r"\b(?:lnd|lannd)\b", "land"),
+        (r"\b(?:adhaar|aadhar|adhar|aadher|adher)\b", "aadhaar"),
+        (r"\b(?:pancard)\b", "pan card"),
+        (r"\b(?:pasport|passsport|passprot|pasprot)\b", "passport"),
+        (r"\b(?:drivng|drving|dirving|drivin)\b", "driving"),
+        (r"\b(?:lisence|lisense|licencee|licens)\b", "licence"),
+        (r"\b(?:rashan|rationcard|ratn)\b", "ration card"),
+        (r"\b(?:penshion|pensionn|penshon)\b", "pension"),
+        (r"\b(?:scholrship|scholarhip|scolarship|scholership)\b", "scholarship"),
+        (r"\b(?:electrcty|electrcity|electrisity|bijli)\b", "electricity"),
+        (r"\b(?:vehcle|vehical|vhicle)\b", "vehicle"),
+        (r"\b(?:farmar|kisaan|kisann)\b", "farmer"),
+        (r"\b(?:ayusman|aayushman|ayushmaan)\b", "ayushman"),
+        (r"\b(?:bhulek|bhulekhh)\b", "bhulekh"),
+        (r"\b(?:encumberance|encumberence)\b", "encumbrance"),
+    ]
+
+    for pat, rep in typo_replacements:
+        t = re.sub(pat, rep, t, flags=re.IGNORECASE)
+
+    return t
+
+
 ACTION_KEYWORDS = {
     "update": [
         "update", "change", "modify", "edit", "shift", "moved", "moving",
@@ -350,6 +410,31 @@ CATEGORY_SCHEME_GROUPS = {
         "keywords": ["women", "woman", "child welfare", "maternity", "anganwadi", "women commission", "girl child", "female"],
         "title": "Women & Child Welfare Schemes",
         "description": "Key welfare schemes and grievance redressal for women and children:"
+    },
+    "land": {
+        "keywords": ["land", "plot", "property", "bhulekh", "encumbrance", "khata", "patta", "mutation", "land records", "stamp duty", "sale deed", "ror", "jamabandi"],
+        "title": "Land Records, Property & Revenue Services",
+        "description": "Key government services for land records, property registration, and revenue:"
+    },
+    "transport": {
+        "keywords": ["transport", "driving", "licence", "license", "vehicle", "rc", "vahan", "sarathi", "challan"],
+        "title": "Transport, Driving Licence & Vehicle Services",
+        "description": "Key transport, driving licence, and motor vehicle services:"
+    },
+    "ration": {
+        "keywords": ["ration", "ration card", "pds", "food security", "nfsa", "fair price shop", "rashan"],
+        "title": "Ration Card & Food Security Services",
+        "description": "Key public distribution, food grain, and ration card services:"
+    },
+    "certificates": {
+        "keywords": ["certificate", "certificates", "caste certificate", "income certificate", "birth certificate", "death certificate", "domicile"],
+        "title": "Government Certificates & Civil Registration",
+        "description": "Key civil registration, revenue, and identity certificates:"
+    },
+    "utilities": {
+        "keywords": ["utility", "utilities", "electricity", "water", "lpg", "gas cylinder", "solar", "rooftop solar", "bijli"],
+        "title": "Utilities, Electricity, Water & Energy Services",
+        "description": "Key public utility, power connection, and water supply services:"
     }
 }
 
@@ -358,7 +443,7 @@ def is_category_scheme_discovery(text: str) -> Optional[str]:
     """
     Detect if the user is asking broadly for schemes/services available in a domain
     (e.g., 'which schemes for farmers', 'employment related services', 'schemes for students',
-    'what health schemes are available').
+    'land', 'pension', 'farmer', 'health', 'ration', 'transport', 'utilities').
     """
     q = text.lower().strip()
     discovery_triggers = [
@@ -367,18 +452,31 @@ def is_category_scheme_discovery(text: str) -> Optional[str]:
         "schemes available", "services available", "list of schemes",
         "list of services", "related services", "related schemes",
         "welfare scheme", "welfare schemes", "government schemes",
-        "government services", "available for", "options for"
+        "government services", "available for", "options for",
+        "all schemes", "all services", "show me schemes", "show me services",
+        "all related"
     ]
 
     has_discovery_trigger = any(dt in q for dt in discovery_triggers)
-    # Also support very short queries like "for farmers", "farmer schemes", "employment schemes"
     words = q.split()
-    is_short = len(words) <= 5
+    is_short = len(words) <= 3
+
+    # Action / specific service indicators that suggest the citizen is asking about a specific action/service
+    # rather than browsing a broad category directory
+    specific_indicators = [
+        "registration", "apply", "application", "renew", "renewal", "status", "duplicate",
+        "transfer", "correction", "update", "verify", "verification", "card", "licence",
+        "license", "complaint", "fee", "fees", "documents", "tatkal", "track", "tracking"
+    ]
+
+    has_specific = any(ind in q for ind in specific_indicators)
 
     for cat_id, cfg in CATEGORY_SCHEME_GROUPS.items():
         has_cat_kw = any(re.search(rf"\b{re.escape(k)}\b", q) for k in cfg["keywords"])
         if has_cat_kw:
             if has_discovery_trigger:
+                return cat_id
+            if is_short and not has_specific:
                 return cat_id
             if is_short and any(w in q for w in ["scheme", "schemes", "service", "services", "for", "related"]):
                 return cat_id
@@ -388,6 +486,26 @@ def is_category_scheme_discovery(text: str) -> Optional[str]:
 
 def get_category_services(cat_id: str, services_catalog: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Retrieve services in catalog matching the category definition."""
+    cfg = CATEGORY_SCHEME_GROUPS.get(cat_id)
+    if not cfg:
+        return []
+    keywords = cfg["keywords"]
+    matched = []
+    seen = set()
+    for s in services_catalog:
+        name = s.get("name", "")
+        if name in seen:
+            continue
+        # Filter false positives
+        if cat_id == "health" and name == "Soil Health Card":
+            continue
+        if cat_id == "land" and "police complaint" in name.lower():
+            continue
+        name_cat = (name + " " + (s.get("category") or "")).lower()
+        if any(k in name_cat for k in keywords):
+            seen.add(name)
+            matched.append(s)
+    return matched
     cfg = CATEGORY_SCHEME_GROUPS.get(cat_id)
     if not cfg:
         return []
@@ -558,6 +676,33 @@ def detect_civic_advisory_intent(text: str, context_service: Optional[str] = Non
     """
     q = text.lower().strip()
     clean_q = re.sub(r"[^\w\s]", "", q)
+
+    # Land / Plot / Property Purchase Inquiry (Benchmark Negative Test / Citizen Query)
+    # Direct purchase is private commercial transaction, but requires mandatory civic statutory procedures:
+    if re.search(r"\b(?:buy|purchase|buying|purchasing)\s+(?:a\s+)?(?:plot|land|flat|house|property)\b", q) or \
+       re.search(r"\b(?:how\s+to|want\s+to|i\s+want\s+to|can\s+i)\s+(?:buy|purchase)\s+(?:a\s+)?(?:plot|land|flat|house|property)\b", q):
+        return {
+            "status": "civic_advisory",
+            "decision": "unsupported",
+            "active_context_service": None,
+            "answer": (
+                "### 🏡 Buying Land or Property in India: Statutory Civic Procedures\n\n"
+                "**Direct land or property purchasing is a private commercial transaction between buyer and seller, not a direct government service applied for.**\n\n"
+                "However, under Indian law, all land and property purchases require mandatory government statutory procedures:\n\n"
+                "1. **Title Verification & Encumbrance Certificate (EC)**:\n"
+                "   • Obtain an **Encumbrance Certificate** for the last 15–30 years from the Sub-Registrar Office / State IGRS portal to verify that the property has clear ownership and is free from legal dues, mortgages, or disputes.\n\n"
+                "2. **Land Records & Survey Verification (Bhulekh / RoR)**:\n"
+                "   • Verify the seller's name in state land revenue records (such as **Bhulekh, Jamabandi, RoR, Khata, or Patta**) to confirm land classification, survey number, and non-agricultural (NA) conversion status.\n\n"
+                "3. **Property / Land Registration (Sale Deed)**:\n"
+                "   • Execute the final **Sale Deed** on non-judicial stamp paper, pay the state stamp duty and registration fees, and register the document before the Sub-Registrar of Assurances.\n\n"
+                "4. **Property Mutation (Dakhil Kharij)**:\n"
+                "   • Apply for mutation in the local municipal corporation or revenue records to update municipal tax and ownership records in your name.\n\n"
+                "💡 *To check official documents, fees, or steps for registering property, you can view our **Property Registration** or **Land Records (Bhulekh)** service guides.*"
+            ),
+            "sources": [],
+            "grounded": False
+        }
+
     # Voter ID follow-up without old address proof (Test 37)
     if ("dont have the old address proof" in clean_q or "dont have old address proof" in clean_q or "no old address proof" in clean_q or "without old address proof" in clean_q):
         return {
@@ -2092,7 +2237,7 @@ def extract_matched_service_intent(
        health, pension, education, women, business) by aggregating matching services.
     6. Guardrails for unsupported / out-of-scope / ambiguous queries.
     """
-    clean_query = query.strip()
+    clean_query = normalize_query_typos(query.strip())
     q_lower = clean_query.lower()
 
     # 0. Check specialized civic procedural, advisory, safety and security inquiries

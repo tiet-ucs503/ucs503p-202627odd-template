@@ -8,8 +8,9 @@ information with metadata for grounded AI responses.
 
 import os
 
-import chromadb
-from sentence_transformers import SentenceTransformer
+# Heavy dependencies (chromadb, sentence_transformers/torch) are lazy-loaded
+# inside _get_embedder() and init_vector_store() to enable instant app startup
+# and prevent gunicorn port timeouts on cloud hosting (Render, HuggingFace, etc.)
 
 
 # --------------------------------------------------
@@ -49,6 +50,7 @@ def _get_embedder():
     global _embedder
 
     if _embedder is None:
+        from sentence_transformers import SentenceTransformer
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
         os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
         try:
@@ -77,6 +79,7 @@ def init_vector_store():
     global _collection
 
     if _client is None:
+        import chromadb
 
         _client = chromadb.PersistentClient(
             path=CHROMA_PATH

@@ -339,8 +339,8 @@ LANGUAGE_SPECS = {
 # ============================================================
 
 GREETING_PATTERNS = [
-    r"^(?:hi|hello|hey|hola|heya)(?:\s+(?:there|all|bot|assistant|bharatassist))?[!?. ]*$",
-    r"^(?:namaste|namaskar|pranam|namaskaram|namaskara|vanakkam|sat\s*sri\s*akal|sasriakal|satshriakal|kiddan|kida|adaab|salam|assalam\s*o?\s*alaikum|as-salamu\s*alaykum)(?:\s+ji)?[!?. ]*$",
+    r"^(?:h+[iey]+|hello+|hola+|heya+|yo+)(?:\s+(?:there|all|bot|assistant|bharatassist))?[!?. ]*$",
+    r"^(?:namaste+|namaskar+|pranam+|namaskaram|namaskara|vanakkam|sat\s*sri\s*akal|sasriakal|satshriakal|kiddan|kida+|adaab|salam|assalam\s*o?\s*alaikum|as-salamu\s*alaykum)(?:\s+ji)?[!?. ]*$",
     r"^(?:good\s+(?:morning|afternoon|evening|day)|have\s+a\s+good\s+day)[!?. ]*$",
     r"^(?:who\s+are\s+you|what\s+is\s+your\s+name|what\s+can\s+you\s+do|how\s+are\s+you|how\s+do\s+you\s+work|introduce\s+yourself|tell\s+me\s+about\s+yourself)[!?. ]*$",
     r"^(?:help|help\s+me|can\s+you\s+help\s+me|madad|sahayata)[!?. ]*$",
