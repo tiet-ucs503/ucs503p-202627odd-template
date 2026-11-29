@@ -1,17 +1,19 @@
 'use client';
 
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/features/auth/auth-context';
 import { useLocale } from '@/features/i18n/locale-context';
 import { Alert, Badge, Button, Card, Field, Input, Select, Spinner, Textarea, cx } from '@/components/ui';
 import { ListingPhoto } from '@/components/listing-photo';
+import { ConfirmDeleteModal } from '@/components/confirm-delete-modal';
 import { StarDisplay } from '@/components/star-rating';
 import { BidForm } from '@/features/bids/BidForm';
 import { FarmerBidsList } from '@/features/bids/FarmerBidsList';
 import { BuyerBidsList } from '@/features/bids/BuyerBidsList';
 import { createOrder } from '@/lib/api/orders';
-import { getListing } from '@/lib/api/listings';
+import { deleteListing, getListing } from '@/lib/api/listings';
 import { getErrorMessage } from '@/lib/api/errors';
 import { formatDate, formatMoney, formatQty } from '@/lib/format';
 import type { Listing } from '@/lib/api/types';
@@ -25,6 +27,9 @@ export default function ListingDetailPage() {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [activeTab, setActiveTab] = useState<'buy' | 'bid'>('buy');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     void getListing(params.id)
@@ -46,6 +51,19 @@ export default function ListingDetailPage() {
   const unit = t(`units.${listing.unit}`);
 
   const currentListing = listing;
+
+  async function handleDeleteConfirm() {
+    if (!listing) return;
+    setIsDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteListing(listing.id);
+      router.push('/farmer/listings');
+    } catch (cause) {
+      setDeleteError(getErrorMessage(cause, t('listing.form.fail')));
+      setIsDeleting(false);
+    }
+  }
 
   async function placeOrder(form: FormData) {
     setError('');
@@ -186,7 +204,52 @@ export default function ListingDetailPage() {
         <div className="lg:sticky lg:top-24">
           <Card className="rounded-3xl border border-forest/10 bg-paper p-6 shadow-md shadow-forest/5 sm:p-7">
             {isOwner ? (
-              <FarmerBidsList listingId={listing.id} />
+              <div className="space-y-5">
+                <div className="rounded-2xl border border-forest/15 bg-sand/30 p-4 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-paper text-xs" aria-hidden="true">
+                      🌾
+                    </span>
+                    <p className="text-sm font-bold text-forest">{t('listing.ownerBanner')}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Link
+                      href={`/farmer/listings/${listing.id}/edit`}
+                      className="inline-flex flex-1 items-center justify-center rounded-xl bg-forest px-3.5 py-2.5 text-xs font-bold text-paper shadow-xs transition hover:bg-forest/90"
+                    >
+                      {t('common.edit')}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError('');
+                        setShowDeleteModal(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 hover:border-rose-400 cursor-pointer"
+                    >
+                      <svg
+                        className="h-3.5 w-3.5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth="2"
+                        stroke="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                        />
+                      </svg>
+                      <span>{t('listing.delete')}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-forest/10 pt-4">
+                  <FarmerBidsList listingId={listing.id} />
+                </div>
+              </div>
             ) : !user ? (
               <div className="space-y-4">
                 <h2 className="font-display text-2xl font-extrabold text-forest">
@@ -293,6 +356,17 @@ export default function ListingDetailPage() {
           </Card>
         </div>
       </div>
+
+      <ConfirmDeleteModal
+        isOpen={showDeleteModal}
+        crop={listing.crop}
+        isDeleting={isDeleting}
+        error={deleteError}
+        onClose={() => {
+          if (!isDeleting) setShowDeleteModal(false);
+        }}
+        onConfirm={handleDeleteConfirm}
+      />
     </div>
   );
 }

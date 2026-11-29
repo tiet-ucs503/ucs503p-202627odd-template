@@ -74,6 +74,30 @@ export async function verifyCropPhoto(
   ];
   const uniqueModels = [...new Set(candidateModels)];
 
+  const prompt = [
+    'You are an expert agricultural commodity visual auditor for AgriConnect, an Indian farm-to-market platform.',
+    'A farmer is listing an agricultural harvest with the following details:',
+    `- Declared Crop Name: "${crop}"`,
+    `- Declared Category: "${category}"`,
+    variety ? `- Declared Variety: "${variety}"` : '',
+    '',
+    'Carefully inspect the attached image:',
+    '1. Does this photo depict the declared crop or a genuine farm/harvest representation of it?',
+    '   - Accept: Harvested produce, grains in sacks/heaps, crates/boxes of this crop, live crop in farmland/orchard/field, or plant/vine/tree of this crop.',
+    '   - Reject: An ENTIRELY DIFFERENT crop (e.g., showing wheat grains when declared crop is dragon fruit, showing tomatoes when declared is potatoes, showing mangoes when declared is onions).',
+    '   - Reject: Non-agricultural subjects (vehicles, machinery without produce, random documents, screenshots, memes, pets, people with no produce).',
+    '',
+    'Respond ONLY with a valid JSON object matching this schema:',
+    '{',
+    '  "matches": boolean,',
+    '  "detectedProduce": string,',
+    '  "confidence": number,',
+    '  "reason": string',
+    '}',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
   const base64Data = file.buffer.toString('base64');
   let lastErrorPayload: unknown = null;
 

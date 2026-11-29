@@ -163,7 +163,11 @@ export async function listListings(query: ListListingsQuery, viewer?: ListingVie
   if (query.state) where.state = query.state;
   if (query.district) where.district = query.district;
   if (query.perishable !== undefined) where.perishable = query.perishable;
-  if (query.minQuantity) where.quantity = { gte: toDecimal(query.minQuantity) };
+  if (query.minQuantity) {
+    where.quantity = { gte: toDecimal(query.minQuantity) };
+  } else if (!mineUserId && viewer?.role !== 'ADMIN') {
+    where.quantity = { gt: 0 };
+  }
   if (query.harvestFrom || query.harvestTo) {
     where.harvestDate = {
       ...(query.harvestFrom ? { gte: harvestDateFromInput(query.harvestFrom) } : {}),
@@ -274,12 +278,17 @@ export async function updateListing(
     ? harvestDateFromInput(input.harvestDate)
     : listing.harvestDate;
 
-  if (nextStatus === 'active') {
-    assertListingCanActivate({
-      photoCount: listing.photos.length,
-      quantity: nextQuantity.toString(),
-      minimumOrderQuantity: nextMoq.toString(),
-    });
+  let resolvedStatus = nextStatus;
+  if (resolvedStatus === 'active') {
+    if (nextQuantity.lessThanOrEqualTo(0) || nextQuantity.lessThan(nextMoq)) {
+      resolvedStatus = 'sold_out';
+    } else {
+      assertListingCanActivate({
+        photoCount: listing.photos.length,
+        quantity: nextQuantity.toString(),
+        minimumOrderQuantity: nextMoq.toString(),
+      });
+    }
   }
 
   const data: Prisma.ListingUncheckedUpdateInput = {
@@ -302,7 +311,7 @@ export async function updateListing(
     ...(input.minimumOrderQuantity !== undefined && {
       minimumOrderQuantity: nextMoq,
     }),
-    ...(input.status !== undefined && { status: nextStatus }),
+    ...(input.status !== undefined || resolvedStatus !== listing.status ? { status: resolvedStatus } : {}),
     ...(input.perishable !== undefined && { perishable: input.perishable }),
   };
   const updated = await getPrismaClient().listing.update({
