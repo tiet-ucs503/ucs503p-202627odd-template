@@ -67,98 +67,85 @@ export async function verifyCropPhoto(
     };
   }
 
-  const model = resolveGeminiModel(env.GEMINI_MODEL);
-  const url = new URL(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-  );
-  url.searchParams.set('key', env.GEMINI_API_KEY);
+  const candidateModels = [
+    resolveGeminiModel(env.GEMINI_MODEL),
+    'gemini-3.1-flash-lite',
+    'gemini-flash-lite-latest',
+  ];
+  const uniqueModels = [...new Set(candidateModels)];
 
-  const prompt = [
-    'You are an expert agricultural commodity visual auditor for AgriConnect, an Indian farm-to-market platform.',
-    'A farmer is listing an agricultural harvest with the following details:',
-    `- Declared Crop Name: "${crop}"`,
-    `- Declared Category: "${category}"`,
-    variety ? `- Declared Variety: "${variety}"` : '',
-    '',
-    'Carefully inspect the attached image:',
-    '1. Does this photo depict the declared crop or a genuine farm/harvest representation of it?',
-    '   - Accept: Harvested produce, grains in sacks/heaps, crates/boxes of this crop, live crop in farmland/orchard/field, or plant/vine/tree of this crop.',
-    '   - Reject: An ENTIRELY DIFFERENT crop (e.g., showing wheat grains when declared crop is dragon fruit, showing tomatoes when declared is potatoes, showing mangoes when declared is onions).',
-    '   - Reject: Non-agricultural subjects (vehicles, machinery without produce, random documents, screenshots, memes, pets, people with no produce).',
-    '',
-    'Respond ONLY with a valid JSON object matching this schema:',
-    '{',
-    '  "matches": boolean,',
-    '  "detectedProduce": string,',
-    '  "confidence": number,',
-    '  "reason": string',
-    '}',
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const base64Data = file.buffer.toString('base64');
+  let lastErrorPayload: unknown = null;
 
-  try {
-    const base64Data = file.buffer.toString('base64');
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(15_000),
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                inline_data: {
-                  mime_type: file.mimetype,
-                  data: base64Data,
+  for (const model of uniqueModels) {
+    const url = new URL(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    );
+    url.searchParams.set('key', env.GEMINI_API_KEY);
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  inline_data: {
+                    mime_type: file.mimetype,
+                    data: base64Data,
+                  },
                 },
-              },
-              { text: prompt },
-            ],
+                { text: prompt },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.1,
+            response_mime_type: 'application/json',
+            maxOutputTokens: 512,
           },
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          response_mime_type: 'application/json',
-          maxOutputTokens: 512,
-        },
-      }),
-    });
+        }),
+      });
 
-    if (!response.ok) {
-      const errPayload = (await response.json().catch(() => ({}))) as GeminiVisionResponse;
-      logger.warn(
-        { status: response.status, err: errPayload },
-        'Gemini crop verification API returned non-200; permitting upload with fallback',
-      );
-      return {
-        matches: true,
-        detectedProduce: crop,
-        confidence: 0.5,
-        reason: 'Verification service temporarily unavailable; permitted fallback',
-      };
+      if (!response.ok) {
+        lastErrorPayload = await response.json().catch(() => ({}));
+        logger.warn(
+          { model, status: response.status, err: lastErrorPayload },
+          'Gemini crop verification API returned non-200; attempting next model',
+        );
+        continue;
+      }
+
+      const payload = (await response.json()) as GeminiVisionResponse;
+      const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '{}';
+      const parsed = JSON.parse(rawText) as Partial<CropPhotoVerificationResult>;
+
+      const matches = typeof parsed.matches === 'boolean' ? parsed.matches : true;
+      const detectedProduce = parsed.detectedProduce ?? 'Unidentified';
+      const confidence = typeof parsed.confidence === 'number' ? parsed.confidence : 0.8;
+      const reason = parsed.reason ?? '';
+
+      return { matches, detectedProduce, confidence, reason };
+    } catch (error) {
+      logger.warn({ model, error, crop }, 'Gemini vision request failed for model; attempting next');
+      lastErrorPayload = error;
     }
-
-    const payload = (await response.json()) as GeminiVisionResponse;
-    const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '{}';
-    const parsed = JSON.parse(rawText) as Partial<CropPhotoVerificationResult>;
-
-    const matches = typeof parsed.matches === 'boolean' ? parsed.matches : true;
-    const detectedProduce = parsed.detectedProduce ?? 'Unidentified';
-    const confidence = typeof parsed.confidence === 'number' ? parsed.confidence : 0.8;
-    const reason = parsed.reason ?? '';
-
-    return { matches, detectedProduce, confidence, reason };
-  } catch (error) {
-    logger.warn({ error, crop }, 'Gemini vision request failed; permitting upload with fallback');
-    return {
-      matches: true,
-      detectedProduce: crop,
-      confidence: 0.5,
-      reason: 'Verification network timeout; permitted fallback',
-    };
   }
+
+  logger.warn(
+    { crop, filename: file.originalname, lastError: lastErrorPayload },
+    'All Gemini models unavailable; permitting upload with fallback',
+  );
+  return {
+    matches: true,
+    detectedProduce: crop,
+    confidence: 0.5,
+    reason: 'Verification service temporarily unavailable; permitted fallback',
+  };
 }
 
 /**
