@@ -2883,6 +2883,17 @@ def api_assistant():
         if not isinstance(language, str) or not language.strip():
             language = "English"
 
+        # Auto-detect Indic regional script language if query is written in native regional script
+        gurmukhi_chars = sum(1 for c in question if '\u0A00' <= c <= '\u0A7F')
+        devanagari_chars = sum(1 for c in question if '\u0900' <= c <= '\u097F')
+        bengali_chars = sum(1 for c in question if '\u0980' <= c <= '\u09FF')
+        if gurmukhi_chars >= 2:
+            language = "Punjabi"
+        elif devanagari_chars >= 2 and language == "English":
+            language = "Hindi"
+        elif bengali_chars >= 2 and language == "English":
+            language = "Bengali"
+
         # ----------------------------------------------------
         # 1. PII Redaction & Typo Normalization
         # ----------------------------------------------------
@@ -3112,7 +3123,8 @@ def api_assistant():
             "context_service": context_service,
             "grounded": is_grounded,
             "pii_redacted": pii_count,
-            "conversation_id": conversation_id
+            "conversation_id": conversation_id,
+            "language": language
         })
 
     except Exception as e:

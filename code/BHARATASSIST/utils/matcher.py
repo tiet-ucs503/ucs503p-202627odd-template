@@ -77,11 +77,31 @@ def normalize_query_typos(text: str) -> str:
     return t
 
 
+def phrase_in_text(phrase: str, text: str) -> bool:
+    """
+    Check if a word or phrase exists in text with robust boundary matching.
+    For ASCII phrases, enforces word boundaries \\b to prevent false positive substring matches
+    (e.g., 'car' in 'card').
+    For Indic / multilingual scripts (Devanagari, Gurmukhi, etc., where combining marks like matras
+    and nuktas break Python's ASCII-centric \\w and \\b), enforces non-Indic-word boundaries
+    using Unicode range (?<![a-zA-Z0-9\\u0900-\\u0D7F]) and (?![a-zA-Z0-9\\u0900-\\u0D7F]).
+    """
+    if not phrase or not text:
+        return False
+    phrase = phrase.strip().lower()
+    text = text.lower()
+    if any(ord(c) > 127 for c in phrase):
+        pat = rf"(?<![a-zA-Z0-9\u0900-\u0D7F]){re.escape(phrase)}(?![a-zA-Z0-9\u0900-\u0D7F])"
+        return bool(re.search(pat, text))
+    else:
+        return bool(re.search(rf"\b{re.escape(phrase)}\b", text))
+
+
 ACTION_KEYWORDS = {
     "update": [
         "update", "change", "modify", "edit", "shift", "moved", "moving",
         "changed", "updating", "changing", "address change", "update address",
-        "change address", "mobile update", "phone update", "अपडेट", "बदलना", "बदलाव", "सुधार", "ਅਪਡੇਟ", "ਬਦਲਣਾ"
+        "change address", "mobile update", "phone update", "अपडेट", "बदलना", "बदलाव", "सुधार", "ਅਪਡੇਟ", "ਬਦਲਣਾ", "ਸੋਧ"
     ],
     "correction": [
         "correction", "correct", "fix", "rectify", "mistake", "spelling",
@@ -114,30 +134,41 @@ ACTION_KEYWORDS = {
         "apply", "application", "new", "fresh", "register", "registration",
         "enrol", "enrolment", "make", "create", "issue", "get a new",
         "banwana", "banaye", "banvana", "apply karna",
-        "अप्लाई", "आवेदन", "बनवाना", "बनवाएं", "नया", "रजिस्ट्रेशन", "ਅਪਲਾਈ", "ਬਣਵਾਉਣਾ", "ਨਵਾਂ", "ਬਣਾਉਣਾ"
+        "अप्लाई", "आवेदन", "बनवाना", "बनवाएं", "नया", "रजिस्ट्रेशन", "ਅਪਲਾਈ", "ਬਣਵਾਉਣਾ", "ਨਵਾਂ", "ਬਣਾਉਣਾ",
+        "ਚਾਹੀਦਾ", "ਚਾਹੀਦੇ", "ਲੋੜੀਂਦਾ", "ਲੋੜੀਂਦੇ"
     ]
 }
 
 INFO_REQUEST_PATTERNS = {
     "documents": [
         "document", "documents", "docs", "paperwork", "proof", "proofs",
-        "id proof", "address proof", "what do i need to submit", "required documents"
+        "id proof", "address proof", "what do i need to submit", "required documents",
+        "ਦਸਤਾਵੇਜ਼", "ਕਾਗਜ਼ਾਤ", "ਕਾਗਜ਼", "ਸਬੂਤ", "ਕਿਹੜੇ ਦਸਤਾਵੇਜ਼", "ਕੀ ਕਾਗਜ਼", "ਕਿਹੜੇ ਕਾਗਜ਼", "ਕੀ ਚਾਹੀਦਾ", "ਚਾਹੀਦੇ ਹਨ", "ਲੋੜੀਂਦੇ ਦਸਤਾਵੇਜ਼",
+        "दस्तावेज़", "दस्तावेज", "कागजात", "कागज़", "प्रमाण पत्र", "क्या दस्तावेज", "कौन से दस्तावेज", "क्या चाहिए"
     ],
     "fees": [
         "fee", "fees", "cost", "price", "how much", "charges", "payment",
-        "rate", "free"
+        "rate", "free",
+        "ਫੀਸ", "ਖਰਚਾ", "ਕਿੰਨੇ ਪੈਸੇ", "ਕਿੰਨੀ ਫੀਸ",
+        "फीस", "शुल्क", "खर्चा", "कितने पैसे", "कितना खर्चा"
     ],
     "processing_time": [
         "time", "processing time", "duration", "how long", "days", "timeline",
-        "when will i get", "tat"
+        "when will i get", "tat",
+        "ਕਿੰਨਾ ਸਮਾਂ", "ਕਿੰਨੇ ਦਿਨ", "ਸਮਾਂ", "ਦਿਨ ਲੱਗਣਗੇ",
+        "कितना समय", "कितने दिन", "समय लगेगा"
     ],
     "eligibility": [
         "eligible", "eligibility", "who can apply", "age limit", "criteria",
-        "condition", "qualify", "income limit"
+        "condition", "qualify", "income limit",
+        "ਯੋਗਤਾ", "ਸ਼ਰਤਾਂ", "ਕੌਣ ਅਪਲਾਈ ਕਰ ਸਕਦਾ ਹੈ", "ਕੌਣ ਯੋਗ ਹੈ",
+        "पात्रता", "शर्तें", "कौन आवेदन कर सकता है", "कौन पात्र है"
     ],
     "steps": [
         "how to", "procedure", "process", "steps", "guide", "where do i apply",
-        "how can i", "how do i", "portal", "way to"
+        "how can i", "how do i", "portal", "way to",
+        "ਕਿਵੇਂ ਅਪਲਾਈ ਕਰਨਾ", "ਕਿਵੇਂ ਕਰੀਏ", "ਤਰੀਕਾ", "ਪ੍ਰਕਿਰਿਆ", "ਕਿਵੇਂ ਬਣੇਗਾ", "ਕਿਵੇਂ ਬਣਵਾਈਏ",
+        "कैसे करें", "कैसे अप्लाई करें", "प्रक्रिया", "तरीका", "कैसे बनेगा", "कैसे बनवाएं"
     ]
 }
 
@@ -167,12 +198,19 @@ CORE_SERVICE_SYNONYMS = {
     "arms_license": ["arms license", "arms licence", "gun license", "gun licence", "pistol license", "weapon license", "rifle license", "firearm license", "firearm licence", "ndal", "alis", "हथियार", "बंदूक लाइसेंस"],
     "trade_license": ["trade license", "trade licence", "shop license", "shop licence", "shop and establishment", "commercial licence", "commercial license", "municipal trade", "ट्रेड लाइसेंस", "दुकान लाइसेंस"],
     "fire_noc": ["fire noc", "fire safety", "fire license", "fire licence", "fire safety certificate", "फायर एनओसी"],
-    "senior_citizen": ["senior citizen", "senior citizen card", "elderly card", "old age card", "senior citizen certificate", "वरिष्ठ नागरिक", "बुजुर्ग कार्ड"],
+    "senior_citizen": [
+        "senior citizen", "senior citizen card", "elderly card", "old age card",
+        "senior citizen certificate", "senior citizen pension", "old age pension",
+        "वरिष्ठ नागरिक", "बुजुर्ग कार्ड", "वृद्धावस्था पेंशन", "बुढ़ापा पेंशन", "वृद्धावस्था", "बुजुर्ग पेंशन",
+        "ਬੁਢਾਪਾ ਪੈਨਸ਼ਨ", "ਬੁਢਾਪਾ", "ਬਜ਼ੁਰਗ", "ਬਜ਼ੁਰਗ ਪੈਨਸ਼ਨ", "ਸੀਨੀਅਰ ਸਿਟੀਜ਼ਨ"
+    ],
+    "widow_pension": ["widow pension", "widow", "विधवा पेंशन", "विधवा", "ਵਿਧਵਾ ਪੈਨਸ਼ਨ", "ਵਿਧਵਾ"],
+    "disability_pension": ["disability pension", "handicapped pension", "divyang pension", "दिव्यांग पेंशन", "विकलांग पेंशन", "ਅਪਾਹਜ ਪੈਨਸ਼ਨ", "ਦਿਵਿਆਂਗ ਪੈਨਸ਼ਨ"],
     "udid": ["udid", "disability card", "disability certificate", "handicapped certificate", "divyang card", "swavlamban", "दिव्यांग", "विकलांग कार्ड"],
     "ews": ["ews", "ews certificate", "economically weaker section", "income and asset certificate", "ईडब्ल्यूएस"],
     "legal_heir": ["legal heir", "varisu", "surviving member", "succession certificate", "heirship", "वारिस"],
-    "voter": ["voter", "voter id", "epic", "election card", "nvsp", "eci", "वोटर आईडी", "ਵੋਟਰ ਕਾਰਡ", "मतदाता पहचान पत्र"],
-    "ration": ["ration card", "rationcard", "ration", "pds", "nfsa", "राशन कार्ड", "ਰਾਸ਼ਨ ਕਾਰਡ"],
+    "voter": ["voter", "voter id", "epic", "election card", "nvsp", "eci", "वोटर आईडी", "ਵੋਟਰ ਕਾਰਡ", "मतदाता पहचान पत्र", "ਚੋਣ ਕਾਰਡ"],
+    "ration": ["ration card", "rationcard", "ration", "pds", "nfsa", "राशन कार्ड", "ਰਾਸ਼ਨ ਕਾਰਡ", "ਰਾਸ਼ਨ"],
     "vehicle": ["vehicle", "rc", "registration certificate", "car registration", "bike registration", "vahan", "वाहन पंजीकरण", "आरसी"],
     "pf": ["pf", "epf", "epfo", "provident fund", "uan", "पीएफ"],
     "esic": ["esic", "esi", "employee state insurance", "ईएसआईसी"],
@@ -182,8 +220,8 @@ CORE_SERVICE_SYNONYMS = {
     "birth_cert": ["birth certificate", "birth cert", "जन्म प्रमाण पत्र", "ਜਨਮ ਸਰਟੀਫਿਕੇਟ"],
     "death_cert": ["death certificate", "death cert", "मृत्यु प्रमाण पत्र", "ਮੌਤ ਸਰਟੀਫਿਕੇਟ"],
     "marriage_cert": ["marriage certificate", "marriage registration", "विवाह प्रमाण पत्र", "ਵਿਆਹ ਸਰਟੀਫਿਕੇਟ"],
-    "caste_cert": ["caste certificate", "community certificate", "obc certificate", "sc certificate", "st certificate", "जाति प्रमाण पत्र", "ਜਾਤੀ ਸਰਟੀਫਿਕੇਟ"],
-    "income_cert": ["income certificate", "आय प्रमाण पत्र", "ਆਮਦਨ ਸਰਟੀਫਿਕੇਟ"],
+    "caste_cert": ["caste certificate", "community certificate", "obc certificate", "sc certificate", "st certificate", "जाति प्रमाण पत्र", "ਜਾਤੀ ਸਰਟੀਫਿਕੇਟ", "ਜਾਤ ਸਰਟੀਫਿਕੇਟ"],
+    "income_cert": ["income certificate", "आय प्रमाण पत्र", "ਆਮਦਨ ਸਰਟੀਫਿਕੇਟ", "ਇਨਕਮ ਸਰਟੀਫਿਕੇਟ"],
     "domicile_cert": ["domicile certificate", "residence certificate", "prc", "निवास प्रमाण पत्र", "मूल निवास", "ਰਿਹਾਇਸ਼ੀ ਸਰਟੀਫਿਕੇਟ"],
     "scholarship": ["scholarship", "nsp", "national scholarship"],
     "udyam": ["udyam", "msme registration"],
@@ -195,12 +233,12 @@ CORE_SERVICE_SYNONYMS = {
         "registry", "sale deed", "sale deed registration", "plot registration", "flat registration",
         "deed registration", "sub registrar", "sub-registrar", "sro", "ngdrs", "bhu panjikaran",
         "bhumi panjikaran", "bhumi registration", "zameen registry", "jamin registry",
-        "रजिस्ट्री", "जमीन रजिस्ट्री", "भूमि पंजीकरण", "प्लॉट रजिस्ट्री"
+        "रजिस्ट्री", "जमीन रजिस्ट्री", "भूमि पंजीकरण", "प्लॉट रजिस्ट्री", "ਰਜਿਸਟਰੀ", "ਜ਼ਮੀਨ ਦੀ ਰਜਿਸਟਰੀ"
     ],
     "land_record": [
         "land record", "land records", "jamabandi", "khata", "khasra", "khatauni", "khatoni",
         "ror", "record of rights", "bhulekh", "bhu-naksha", "bhunaksha", "cadastral map",
-        "land map", "bhu naksha", "fard", "भूलेख", "जमाबंदी", "खसरा", "खतौनी"
+        "land map", "bhu naksha", "fard", "भूलेख", "जमाबंदी", "खसरा", "खतौनी", "ਫਰਦ", "ਜਮ੍ਹਾਂਬੰਦੀ", "ਜ਼ਮੀਨ ਦਾ ਰਿਕਾਰਡ"
     ],
     "land_mutation": [
         "land mutation", "property mutation", "mutation", "mutation of land", "namantaran",
@@ -289,7 +327,7 @@ def is_generic_ambiguous(text: str, context_service: Optional[str] = None) -> Tu
     requiring polite clarification rather than wild guessing.
     """
     q = text.lower().strip()
-    clean_q = re.sub(r"[^\w\s]", "", q)
+    clean_q = re.sub(r"[^\w\s\u0900-\u0D7F]", "", q)
 
     # 1. Ambiguous certificate (generic)
     if clean_q in ["i need a certificate how do i apply", "how do i apply for a certificate", "i need a certificate"]:
@@ -352,7 +390,7 @@ def detect_actions(text: str) -> List[str]:
     detected = []
     for action, keywords in ACTION_KEYWORDS.items():
         for kw in keywords:
-            if re.search(rf"\b{re.escape(kw)}\b", q):
+            if phrase_in_text(kw, q):
                 detected.append(action)
                 break
     return detected
@@ -364,7 +402,7 @@ def detect_info_request(text: str) -> List[str]:
     detected = []
     for info_type, keywords in INFO_REQUEST_PATTERNS.items():
         for kw in keywords:
-            if re.search(rf"\b{re.escape(kw)}\b", q):
+            if phrase_in_text(kw, q):
                 detected.append(info_type)
                 break
     return detected
@@ -466,13 +504,14 @@ def is_category_scheme_discovery(text: str) -> Optional[str]:
     specific_indicators = [
         "registration", "apply", "application", "renew", "renewal", "status", "duplicate",
         "transfer", "correction", "update", "verify", "verification", "card", "licence",
-        "license", "complaint", "fee", "fees", "documents", "tatkal", "track", "tracking"
+        "license", "complaint", "fee", "fees", "documents", "tatkal", "track", "tracking",
+        "ਦਸਤਾਵੇਜ਼", "ਕਾਗਜ਼ਾਤ", "ਫੀਸ", "ਸਟੇਟਸ", "ਅਪਲਾਈ", "ਯੋਗਤਾ", "दस्तावेज", "दस्तावेज़", "फीस", "पात्रता", "आवेदन"
     ]
 
     has_specific = any(ind in q for ind in specific_indicators)
 
     for cat_id, cfg in CATEGORY_SCHEME_GROUPS.items():
-        has_cat_kw = any(re.search(rf"\b{re.escape(k)}\b", q) for k in cfg["keywords"])
+        has_cat_kw = any(phrase_in_text(k, q) for k in cfg["keywords"])
         if has_cat_kw:
             if has_discovery_trigger:
                 return cat_id
@@ -531,28 +570,28 @@ def is_aspect_only_follow_up(query: str, detected_info: List[str]) -> Optional[s
     Check if query is asking strictly for a specific aspect (e.g. 'fees', 'cost',
     'how much', 'documents', 'what are the documents') without asking for full steps.
     """
-    q_clean = re.sub(r"[^\w\s]", "", query.lower()).strip()
+    q_clean = re.sub(r"[^\w\s\u0900-\u0D7F]", "", query.lower()).strip()
     words = q_clean.split()
-    if len(words) > 6:
+    if len(words) > 8:
         return None
 
     if "fees" in detected_info:
-        fee_words = ["fee", "fees", "cost", "charges", "charge", "price", "how much", "rate", "payment"]
+        fee_words = ["fee", "fees", "cost", "charges", "charge", "price", "how much", "rate", "payment", "ਫੀਸ", "ਖਰਚਾ", "फीस", "खर्चा", "शुल्क"]
         if any(w in q_clean for w in fee_words) and not any(w in q_clean for w in ["apply", "procedure", "steps", "how to"]):
             return "fees"
 
     if "documents" in detected_info:
-        doc_words = ["document", "documents", "docs", "proof", "proofs", "paperwork"]
+        doc_words = ["document", "documents", "docs", "proof", "proofs", "paperwork", "ਦਸਤਾਵੇਜ਼", "ਕਾਗਜ਼ਾਤ", "ਕਾਗਜ਼", "ਸਬੂਤ", "दस्तावेज़", "दस्तावेज", "कागजात", "कागज़"]
         if any(w in q_clean for w in doc_words) and not any(w in q_clean for w in ["apply", "procedure", "steps", "how to"]):
             return "documents"
 
     if "processing_time" in detected_info:
-        time_words = ["time", "processing time", "duration", "how long", "timeline", "days"]
+        time_words = ["time", "processing time", "duration", "how long", "timeline", "days", "ਕਿੰਨਾ ਸਮਾਂ", "ਕਿੰਨੇ ਦਿਨ", "ਸਮਾਂ", "कितना समय"]
         if any(w in q_clean for w in time_words) and not any(w in q_clean for w in ["apply", "procedure", "steps"]):
             return "processing_time"
 
     if "eligibility" in detected_info:
-        elig_words = ["eligible", "eligibility", "who can apply", "age limit", "criteria"]
+        elig_words = ["eligible", "eligibility", "who can apply", "age limit", "criteria", "ਯੋਗਤਾ", "ਸ਼ਰਤਾਂ", "पात्रता", "शर्तें"]
         if any(w in q_clean for w in elig_words) and not any(w in q_clean for w in ["apply", "procedure", "steps"]):
             return "eligibility"
 
@@ -606,26 +645,30 @@ def detect_aspect_only(query: str, detected_info: List[str]) -> Optional[str]:
     """
     if not detected_info:
         return None
-    q_clean = re.sub(r"[^\w\s]", "", query.lower()).strip()
+    q_clean = re.sub(r"[^\w\s\u0900-\u0D7F]", "", query.lower()).strip()
     # If user explicitly asks for steps / procedure, give full structured guide
-    procedural = ["how to apply", "how do i apply", "steps to apply", "steps", "procedure", "process", "where to apply", "how can i get", "apply karna", "banwana", "karna hai"]
+    procedural = [
+        "how to apply", "how do i apply", "steps to apply", "steps", "procedure", "process", "where to apply",
+        "how can i get", "apply karna", "banwana", "karna hai", "ਕਿਵੇਂ ਅਪਲਾਈ ਕਰਨਾ", "ਕਿਵੇਂ ਕਰੀਏ", "ਤਰੀਕਾ", "ਪ੍ਰਕਿਰਿਆ",
+        "कैसे करें", "प्रक्रिया", "आवेदन कैसे करें"
+    ]
     if any(p in q_clean for p in procedural):
         return None
 
     if "fees" in detected_info:
-        if any(w in q_clean for w in ["fee", "fees", "cost", "charge", "charges", "price", "how much", "rate", "रुपये", "फीस"]):
+        if any(w in q_clean for w in ["fee", "fees", "cost", "charge", "charges", "price", "how much", "rate", "रुपये", "फीस", "ਫੀਸ", "ਖਰਚਾ", "ਕਿੰਨੇ ਪੈਸੇ"]):
             return "fees"
 
     if "documents" in detected_info:
-        if any(w in q_clean for w in ["document", "documents", "docs", "proof", "proofs", "paperwork", "दस्तावेज़", "कागजात"]):
+        if any(w in q_clean for w in ["document", "documents", "docs", "proof", "proofs", "paperwork", "दस्तावेज़", "कागजात", "ਦਸਤਾਵੇਜ਼", "ਕਾਗਜ਼ਾਤ", "ਕਾਗਜ਼", "ਸਬੂਤ"]):
             return "documents"
 
     if "processing_time" in detected_info:
-        if any(w in q_clean for w in ["processing time", "how long", "timeline", "duration", "kitne din", "how many days"]):
+        if any(w in q_clean for w in ["processing time", "how long", "timeline", "duration", "kitne din", "how many days", "ਕਿੰਨਾ ਸਮਾਂ", "ਕਿੰਨੇ ਦਿਨ", "ਸਮਾਂ"]):
             return "processing_time"
 
     if "eligibility" in detected_info:
-        if any(w in q_clean for w in ["eligible", "eligibility", "who can apply", "age limit", "criteria", "who is eligible", "पात्रता"]):
+        if any(w in q_clean for w in ["eligible", "eligibility", "who can apply", "age limit", "criteria", "who is eligible", "पात्रता", "ਯੋਗਤਾ", "ਸ਼ਰਤਾਂ"]):
             return "eligibility"
 
     return None
@@ -675,7 +718,7 @@ def detect_civic_advisory_intent(text: str, context_service: Optional[str] = Non
     with accurate, grounded, non-hallucinated guidance and verified official links.
     """
     q = text.lower().strip()
-    clean_q = re.sub(r"[^\w\s]", "", q)
+    clean_q = re.sub(r"[^\w\s\u0900-\u0D7F]", "", q)
 
     # Land / Plot / Property Purchase Inquiry (Benchmark Negative Test / Citizen Query)
     # Direct purchase is private commercial transaction, but requires mandatory civic statutory procedures:
@@ -2285,7 +2328,7 @@ def extract_matched_service_intent(
     # 4. Extract entities present in query
     user_entities = set()
     for canonical, syn_list in CORE_SERVICE_SYNONYMS.items():
-        if any(re.search(rf"\b{re.escape(syn)}\b", q_lower) for syn in syn_list):
+        if any(phrase_in_text(syn, q_lower) for syn in syn_list):
             user_entities.add(canonical)
 
     # 5. Conversational follow-up resolution:
@@ -2337,7 +2380,7 @@ def extract_matched_service_intent(
     # Extract entities present in query
     user_entities = set()
     for canonical, syn_list in CORE_SERVICE_SYNONYMS.items():
-        if any(re.search(rf"\b{re.escape(syn)}\b", q_lower) for syn in syn_list):
+        if any(phrase_in_text(syn, q_lower) for syn in syn_list):
             user_entities.add(canonical)
 
     for svc in services_catalog:
@@ -2348,7 +2391,7 @@ def extract_matched_service_intent(
         # Check entity domains for this service
         svc_entities = set()
         for canonical, syn_list in CORE_SERVICE_SYNONYMS.items():
-            if any(re.search(rf"\b{re.escape(syn)}\b", name_lower) for syn in syn_list):
+            if any(phrase_in_text(syn, name_lower) for syn in syn_list):
                 svc_entities.add(canonical)
 
         # STRICT ENTITY ISOLATION:
@@ -2387,11 +2430,26 @@ def extract_matched_service_intent(
             has_topical_relevance = True
         else:
             for canonical, syn_list in CORE_SERVICE_SYNONYMS.items():
-                user_has_syn = any(re.search(rf"\b{re.escape(syn)}\b", q_lower) for syn in syn_list)
-                svc_has_syn = any(re.search(rf"\b{re.escape(syn)}\b", name_lower) for syn in syn_list)
+                user_has_syn = any(phrase_in_text(syn, q_lower) for syn in syn_list)
+                svc_has_syn = any(phrase_in_text(syn, name_lower) for syn in syn_list)
                 if user_has_syn and svc_has_syn:
                     score += 4.0
                     has_topical_relevance = True
+
+        # Specific sub-concept affinity (distinguish pension vs certificate vs card)
+        if "senior_citizen" in user_entities and "senior_citizen" in svc_entities:
+            user_wants_pension = any(phrase_in_text(w, q_lower) for w in ["pension", "ਪੈਨਸ਼ਨ", "पेंशन"])
+            user_wants_cert = any(phrase_in_text(w, q_lower) for w in ["certificate", "card", "ਸਰਟੀਫਿਕੇਟ", "ਕਾਰਡ", "प्रमाण पत्र", "कार्ड"])
+            if user_wants_pension:
+                if "pension" in name_lower:
+                    score += 4.0
+                else:
+                    score -= 3.0
+            elif user_wants_cert:
+                if "certificate" in name_lower or "card" in name_lower or "identity" in name_lower:
+                    score += 4.0
+                elif "pension" in name_lower:
+                    score -= 3.0
 
         if v_score >= 0.35:
             has_topical_relevance = True

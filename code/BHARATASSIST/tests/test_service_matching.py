@@ -661,6 +661,33 @@ class DynamicServiceMatchingTestSuite(unittest.TestCase):
         self.assertEqual(data_water.get("context_service"), "Water Connection or Bill Payment")
         self.assertNotIn("pan card", data_water.get("answer", "").lower())
 
+    def test_punjabi_old_age_pension_documents(self):
+        """Punjabi regional query: Old Age Pension document inquiry resolves to Senior Citizen Pension."""
+        res = self.client.post("/api/assistant", json={
+            "question": "ਮੈਨੂੰ ਬੁਢਾਪਾ ਪੈਨਸ਼ਨ ਲਈ ਕਿਹੜੇ ਦਸਤਾਵੇਜ਼ ਚਾਹੀਦੇ ਹਨ?",
+            "language": "Punjabi"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        ans = data.get("answer", "")
+        self.assertTrue("ਜ਼ਰੂਰੀ ਦਸਤਾਵੇਜ਼" in ans or "nsap.nic.in" in ans.lower())
+
+    def test_punjabi_auto_detect_script(self):
+        """Auto-detects Gurmukhi script and returns Punjabi response even when language is passed as English."""
+        res = self.client.post("/api/assistant", json={
+            "question": "ਮੈਨੂੰ ਬੁਢਾਪਾ ਪੈਨਸ਼ਨ ਲਈ ਕਿਹੜੇ ਦਸਤਾਵੇਜ਼ ਚਾਹੀਦੇ ਹਨ?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Punjabi")
+
 
 if __name__ == "__main__":
     unittest.main()
