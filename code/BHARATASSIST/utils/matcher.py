@@ -14,6 +14,7 @@ Features:
 """
 
 import re
+import functools
 from typing import Dict, List, Optional, Tuple, Any
 
 
@@ -2504,6 +2505,21 @@ def detect_civic_advisory_intent(text: str, context_service: Optional[str] = Non
     return None
 
 
+@functools.lru_cache(maxsize=1024)
+def get_service_entities(name_lower: str) -> frozenset:
+    """Extract canonical entities present in a service name, cached for instant O(1) lookup."""
+    entities = set()
+    is_ascii = all(ord(c) < 128 for c in name_lower)
+    for canonical, syn_list in CORE_SERVICE_SYNONYMS.items():
+        for syn in syn_list:
+            if is_ascii and any(ord(c) >= 128 for c in syn):
+                continue
+            if phrase_in_text(syn, name_lower):
+                entities.add(canonical)
+                break
+    return frozenset(entities)
+
+
 def extract_matched_service_intent(
     query: str,
     services_catalog: List[Dict[str, Any]],
@@ -2631,11 +2647,8 @@ def extract_matched_service_intent(
         name_lower = name.lower()
         name_tokens = set(re.findall(r"\w+", name_lower))
 
-        # Check entity domains for this service
-        svc_entities = set()
-        for canonical, syn_list in CORE_SERVICE_SYNONYMS.items():
-            if any(phrase_in_text(syn, name_lower) for syn in syn_list):
-                svc_entities.add(canonical)
+        # Check entity domains for this service via cached lookup (instant O(1))
+        svc_entities = get_service_entities(name_lower)
 
         # STRICT ENTITY ISOLATION:
         # If user explicitly specified a service entity (e.g. 'passport'), do not match services belonging to different entities (e.g. 'driving_licence' or 'vehicle')
@@ -2671,13 +2684,6 @@ def extract_matched_service_intent(
         if user_entities and not user_entities.isdisjoint(svc_entities):
             score += 6.0
             has_topical_relevance = True
-        else:
-            for canonical, syn_list in CORE_SERVICE_SYNONYMS.items():
-                user_has_syn = any(phrase_in_text(syn, q_lower) for syn in syn_list)
-                svc_has_syn = any(phrase_in_text(syn, name_lower) for syn in syn_list)
-                if user_has_syn and svc_has_syn:
-                    score += 4.0
-                    has_topical_relevance = True
 
         # Specific sub-concept affinity (distinguish pension vs certificate vs card)
         if "senior_citizen" in user_entities and "senior_citizen" in svc_entities:
