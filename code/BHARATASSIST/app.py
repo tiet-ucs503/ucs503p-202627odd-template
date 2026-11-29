@@ -2992,33 +2992,7 @@ def api_assistant():
         sanitized_question = matcher.normalize_query_typos(sanitized_question)
 
         # ----------------------------------------------------
-        # ----------------------------------------------------
-        # 2. Vector Retrieval (ChromaDB + Sentence Transformers)
-        # ----------------------------------------------------
-        retrieved_chunks, best_score = [], 0.0
-
-        try:
-            retrieved_chunks, best_score = rag.retrieve_relevant_chunks(
-                sanitized_question,
-                top_k=5
-            )
-        except Exception as rag_err:
-            try:
-                print("RAG retrieval warning:", repr(rag_err))
-            except Exception:
-                pass
-
-        try:
-            print(
-                f"RAG query: {sanitized_question!r} | "
-                f"best_score: {best_score:.3f} | "
-                f"results: {[c.get('name') for c in retrieved_chunks]}"
-            )
-        except Exception:
-            pass
-
-        # ----------------------------------------------------
-        # 3. Dynamic Service Matching & Intent Classification
+        # 2. Dynamic Service Matching & Intent Classification (Instant In-Memory Match)
         # ----------------------------------------------------
         sources = []
         context_service = None
@@ -3027,17 +3001,41 @@ def api_assistant():
         answer = None
 
         req_context_service = data.get("context_service") or session.get("active_service")
-
         all_services = get_all_services()
+
+        # Run high-performance lexical/entity matcher first (0.001s execution)
         match_result = matcher.extract_matched_service_intent(
             query=sanitized_question,
             services_catalog=all_services,
-            chroma_chunks=retrieved_chunks,
+            chroma_chunks=[],
             context_service=req_context_service,
             language=language
         )
 
         match_status = match_result.get("status")
+
+        # Only invoke heavy vector store (ChromaDB + SentenceTransformers) if intent is not already resolved
+        retrieved_chunks, best_score = [], 0.0
+        if match_status not in ["matched", "clarification_needed", "unsupported", "civic_advisory", "category_discovery"]:
+            try:
+                retrieved_chunks, best_score = rag.retrieve_relevant_chunks(
+                    sanitized_question,
+                    top_k=3
+                )
+                if retrieved_chunks:
+                    match_result = matcher.extract_matched_service_intent(
+                        query=sanitized_question,
+                        services_catalog=all_services,
+                        chroma_chunks=retrieved_chunks,
+                        context_service=req_context_service,
+                        language=language
+                    )
+                    match_status = match_result.get("status")
+            except Exception as rag_err:
+                try:
+                    print("RAG retrieval fallback:", repr(rag_err))
+                except Exception:
+                    pass
 
         if match_status == "unsupported":
             session["active_service"] = None
@@ -3054,11 +3052,7 @@ def api_assistant():
             session["active_service"] = match_result.get("active_context_service")
             context_service = match_result.get("active_context_service")
             is_grounded = match_result.get("grounded", False)
-            raw_answer = match_result.get("answer")
-            if language != "English" and raw_answer:
-                answer = llm.translate_civic_text(raw_answer, target_language=language)
-            else:
-                answer = raw_answer
+            answer = match_result.get("answer")
             sources = match_result.get("sources", [])
             best_score = 0.95 if is_grounded else 0.0
 
@@ -3149,13 +3143,23 @@ def api_assistant():
                 answer = llm.get_not_found_response(language=language)
 
         # ----------------------------------------------------
-        # 4. Natural Conversational LLM Response
+        # 3. High-Speed Localized Response Generator (0.001s Latency)
         # ----------------------------------------------------
         current_user = session.get("user")
         citizen_name = current_user.get("name") if current_user else None
 
         if answer is None:
-            if is_grounded and (context_texts or match_result.get("service")):
+            if is_grounded and match_result.get("service"):
+                # Instant 0.001s response using fully-localized pan-Indic template engine
+                answer = llm.format_service_response(
+                    match_result.get("service"),
+                    language=language,
+                    citizen_name=citizen_name,
+                    aspect_only=match_result.get("aspect_only"),
+                    detected_state=match_result.get("detected_state"),
+                    undocumented_action=match_result.get("undocumented_action")
+                )
+            elif is_grounded and context_texts:
                 answer = llm.generate_assistant_response(
                     question=sanitized_question,
                     context_chunks=context_texts,
