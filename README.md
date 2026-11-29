@@ -291,5 +291,7 @@ python code/BHARATASSIST/test_30_advanced_benchmark.py
 - **Course Context**: UCS503P Project (2026–27 ODD)
 - **Project Name**: **BHARATASSIST**
 - **Team Members**:
+- **Lehar Arora** (Roll No: `1024030419`) — AI Chatbot Conversation History & Handling, Authentication Strategy, Smart Eligibility Checker, Document Readiness Checker, Comprehensive Test Suites (212 Tests), Kiosk Auto-Logout Security, Navigation & UI/UX.
+
   - **Aastha Mahajan** (Roll No: `1024030424`) — AI Chatbot, Multilingual i18n, Voice/TTS Pipelines, Phone Auth & SQLite Schema.
-  - **Lehar Arora** (Roll No: `1024030419`) — AI Chatbot Conversation History & Handling, Authentication Strategy, Smart Eligibility Checker, Document Readiness Checker, Comprehensive Test Suites (212 Tests), Kiosk Auto-Logout Security, Navigation & UI/UX.
+  - 
