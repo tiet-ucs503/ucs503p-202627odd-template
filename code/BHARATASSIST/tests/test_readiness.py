@@ -211,6 +211,26 @@ class TestDocumentReadinessChecker(unittest.TestCase):
         res = response.get_json()
         self.assertTrue(res["analysis"]["is_expired"])
 
+    def test_api_upload_image_file_with_ocr(self):
+        """POST /api/readiness/upload extracts OCR text from image and verifies applicant."""
+        from unittest.mock import patch
+        mock_ocr_text = "भारत सरकार GOVERNMENT OF INDIA RAHUL KUMAR DOB: 15-08-1994 Gender: MALE 0000 1111 2222"
+        with patch("utils.llm.extract_text_from_image", return_value=mock_ocr_text):
+            fake_png = b"\x89PNG\r\n\x1a\nfakeimagebytes"
+            data = {
+                "file": (io.BytesIO(fake_png), "aadhaar.png"),
+                "doc_id": "doc_0",
+                "doc_name": "Aadhaar Card",
+                "applicant_name": "Rahul Kumar"
+            }
+            response = self.client.post("/api/readiness/upload", data=data, content_type="multipart/form-data")
+            self.assertEqual(response.status_code, 200)
+            res = response.get_json()
+            self.assertTrue(res["success"])
+            self.assertFalse(res["analysis"]["is_unreadable"])
+            self.assertFalse(res["analysis"]["name_inconsistency"])
+            self.assertEqual(res["analysis"]["extracted_dob"], "15-08-1994")
+
     def test_api_evaluate_endpoint(self):
         """POST /api/readiness/evaluate returns structured readiness summary."""
         payload = {

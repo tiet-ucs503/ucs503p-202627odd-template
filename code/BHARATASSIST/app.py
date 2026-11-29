@@ -865,6 +865,10 @@ def extract_uploaded_text(uploaded_file):
     )
 
 
+# Alias for backward compatibility across modules and routes
+extract_text_from_file = extract_uploaded_text
+
+
 # ============================================================
 # DOCUMENT SIMPLIFIER
 # ============================================================
@@ -3323,20 +3327,28 @@ def api_readiness_upload():
 
     try:
         extracted_text = ""
+        file.seek(0)
         try:
-            extracted_text = extract_text_from_file(file)
+            extracted_text = extract_uploaded_text(file)
         except Exception as ocr_err:
-            file.seek(0)
-            raw_bytes = file.read()
-            try:
-                extracted_text = raw_bytes.decode("utf-8", errors="ignore")
-            except Exception:
-                extracted_text = ""
+            ext = os.path.splitext((file.filename or "").lower())[1]
+            if ext == ".txt":
+                file.seek(0)
+                try:
+                    extracted_text = file.read().decode("utf-8", errors="ignore")
+                except Exception:
+                    extracted_text = ""
             if not extracted_text.strip():
                 return jsonify({
                     "success": False,
-                    "error": f"OCR extraction error: {str(ocr_err)}. Please upload a clearer PDF or TXT file."
+                    "error": f"OCR extraction error: {str(ocr_err)}. Please upload a clearer document scan, PDF, or text file."
                 }), 400
+
+        if not extracted_text.strip():
+            return jsonify({
+                "success": False,
+                "error": "No readable text could be recognized from this document. Please upload a clear scan or PDF."
+            }), 400
 
         analysis = readiness.analyze_document_text(
             text=extracted_text,
