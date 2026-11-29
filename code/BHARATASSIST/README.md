@@ -9,15 +9,15 @@
 [![Services Catalog](https://img.shields.io/badge/Services%20Catalog-226%20Public%20Services-FF9933.svg?logoColor=white)](#-services-directory--coverage)
 [![Unit Tests](https://img.shields.io/badge/Automated%20Tests-212%2F212%20Passing%20(100%25)-success.svg?logo=pytest&logoColor=white)](#-quality-assurance--multi-layer-test-verification)
 [![Privacy Shield](https://img.shields.io/badge/Security-Zero--LLM%20Privacy%20Shield-138808.svg)](#-zero-llm-privacy-shield--security-governance)
-[![Deployment](https://img.shields.io/badge/Deployment-Render%20Live-46E3B7.svg?logo=render&logoColor=white)](https://ucs503p-202627-bharatassist.onrender.com)
+[![Deployment](https://img.shields.io/badge/Deployment-Render%20Live-46E3B7.svg?logo=render&logoColor=white)](https://bharatassist-d7px.onrender.com/)
 
-[🌐 Live Web App](https://ucs503p-202627-bharatassist.onrender.com) · [⚡ Live Assistant API](https://ucs503p-202627-bharatassist.onrender.com/api/assistant) · [📑 Final Report](../../BharatAssist_UCS503_Project_Report.docx) · [⭐ Key Features](#-key-features) · [🏗️ Architecture](#-architecture--data-flow) · [🧪 QA & Tests](#-quality-assurance--multi-layer-test-verification)
+[🌐 Live Web App](https://bharatassist-d7px.onrender.com/) · [⚡ Live Assistant API](https://bharatassist-d7px.onrender.com/api/assistant) · [📑 Final Report](../../BharatAssist_UCS503_Project_Report.docx) · [⭐ Key Features](#-key-features) · [🏗️ Architecture](#-architecture--data-flow) · [🧪 QA & Tests](#-quality-assurance--multi-layer-test-verification)
 
 ---
 
 ### 🚀 Live Production Deployment
-- **Web Application (Render Containerized PaaS)**: [https://ucs503p-202627-bharatassist.onrender.com](https://ucs503p-202627-bharatassist.onrender.com)
-- **Container Health & Home Probe**: [GET /](https://ucs503p-202627-bharatassist.onrender.com) · **Assistant API**: `POST /api/assistant`
+- **Web Application (Render Containerized PaaS)**: [https://bharatassist-d7px.onrender.com/](https://bharatassist-d7px.onrender.com/)
+- **Container Health & Home Probe**: [GET /](https://bharatassist-d7px.onrender.com/) · **Assistant API**: `POST /api/assistant`
 - **Cloud Database & Vector Storage**: SQLite with WAL Mode (`bharatassist.db`, 226 verified services) + ChromaDB persistent vector collection
 
 ### 📑 UCS503 End-Semester Project Report
