@@ -2834,6 +2834,70 @@ def is_general_documents_question(question: str) -> bool:
     return any(pattern in q for pattern in patterns)
 
 
+CATEGORY_UI_LOCALIZATION = {
+    "English": {
+        "fees_label": "Fees",
+        "portal_label": "Official Portal",
+        "footer_tip": "💡 *You can ask me specific details (e.g. fees, documents, or steps) about any of these services.*"
+    },
+    "Hindi": {
+        "fees_label": "शुल्क",
+        "portal_label": "आधिकारिक पोर्टल",
+        "footer_tip": "💡 *आप इनमें से किसी भी सेवा के बारे में विशिष्ट जानकारी (जैसे शुल्क, आवश्यक दस्तावेज, या आवेदन प्रक्रिया) पूछ सकते हैं।*"
+    },
+    "Punjabi": {
+        "fees_label": "ਫੀਸ",
+        "portal_label": "ਅਧਿਕਾਰਤ ਪੋਰਟਲ",
+        "footer_tip": "💡 *ਤੁਸੀਂ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਵੀ ਸੇਵਾ ਬਾਰੇ ਖਾਸ ਵੇਰਵੇ (ਜਿਵੇਂ ਕਿ ਫੀਸ, ਦਸਤਾਵੇਜ਼, ਜਾਂ ਪ੍ਰਕਿਰਿਆ) ਪੁੱਛ ਸਕਦੇ ਹੋ।*"
+    },
+    "Bengali": {
+        "fees_label": "ফি",
+        "portal_label": "অফিসিয়াল পোর্টাল",
+        "footer_tip": "💡 *আপনি এই পরিষেবাগুলির যেকোনো একটির বিস্তারিত তথ্য (যেমন ফি, নথিপত্র, বা আবেদন পদ্ধতি) জানতে চাইতে পারেন।*"
+    },
+    "Marathi": {
+        "fees_label": "शुल्क",
+        "portal_label": "अधिकृत पोर्टल",
+        "footer_tip": "💡 *तुम्ही यापैकी कोणत्याही सेवेबद्दल तपशीलवार माहिती (उदा. शुल्क, कागदपत्रे, किंवा अर्ज प्रक्रिया) विचारू शकता.*"
+    },
+    "Gujarati": {
+        "fees_label": "ફી",
+        "portal_label": "સત્તાવાર પોર્ટલ",
+        "footer_tip": "💡 *તમે આમાંની કોઈપણ સેવા વિશે ચોક્કસ વિગતો (જેમ કે ફી, દસ્તાવેજો, અથવા અરજી પ્રક્રિયા) પૂછી શકો છો.*"
+    },
+    "Tamil": {
+        "fees_label": "கட்டணம்",
+        "portal_label": "அதிகாரப்பூர்வ போர்டல்",
+        "footer_tip": "💡 *இந்த சேவைகளில் ஏதேனும் ஒன்றைப் பற்றிய விவரங்களை (கட்டணம், ஆவணங்கள் அல்லது விண்ணப்பிக்கும் வழிமுறைகள்) நீங்கள் கேட்கலாம்.*"
+    },
+    "Telugu": {
+        "fees_label": "ఫీజు",
+        "portal_label": "అధికారిక పోర్టల్",
+        "footer_tip": "💡 *ఈ సేవలలో దేని గురించైనా నిర్దిష్ట వివరాలు (ఫీజు, పత్రాలు లేదా దరఖాస్తు విధానం) మీరు అడగవచ్చు.*"
+    },
+    "Kannada": {
+        "fees_label": "ಶುಲ್ಕ",
+        "portal_label": "ಅಧಿಕೃತ ಪೋರ್ಟಲ್",
+        "footer_tip": "💡 *ನೀವು ಈ ಯಾವುದೇ ಸೇವೆಗಳ ಬಗ್ಗೆ ವಿವರಗಳನ್ನು (ಶುಲ್ಕ, ದಾಖಲೆಗಳು ಅಥವಾ ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ) ಕೇಳಬಹುದು.*"
+    },
+    "Malayalam": {
+        "fees_label": "ഫീസ്",
+        "portal_label": "ഔദ്യോഗിക പോർട്ടൽ",
+        "footer_tip": "💡 *ഈ സേവനങ്ങളിൽ ഏതെങ്കിലും ഒന്നിനെക്കുറിച്ചുള്ള വിവരങ്ങൾ (ഫീസ്, രേഖകൾ അല്ലെങ്കിൽ നടപടിക്രമങ്ങൾ) നിങ്ങൾക്ക് ചോദിക്കാവുന്നതാണ്.*"
+    },
+    "Odia": {
+        "fees_label": "ଫି",
+        "portal_label": "ଅଫିସିଆଲ୍ ପୋର୍ଟାଲ୍",
+        "footer_tip": "💡 *ଆପଣ ଏହି ସେବାଗୁଡ଼ିକ ମଧ୍ୟରୁ ଯେକୌଣସି ବିଷୟରେ ନିର୍ଦ୍ଦିଷ୍ଟ ବିବରଣୀ (ଯଥା ଫି, କାଗଜପତ୍ର, କିମ୍ବା ଆବେଦନ ପଦ୍ଧତି) ପଚାରିପାରିବେ।*"
+    },
+    "Urdu": {
+        "fees_label": "فیس",
+        "portal_label": "سرکاری پورٹل",
+        "footer_tip": "💡 *آپ ان میں سے کسی بھی خدمت کے بارے میں تفصیلی معلومات (جیسے فیس، دستاویزات، یا طریقہ کار) پوچھ سکتے ہیں۔*"
+    }
+}
+
+
 # ============================================================
 # API - AI ASSISTANT (RAG + GEMINI GROUNDED)
 # ============================================================
@@ -2883,16 +2947,43 @@ def api_assistant():
         if not isinstance(language, str) or not language.strip():
             language = "English"
 
-        # Auto-detect Indic regional script language if query is written in native regional script
+        # Auto-detect Indic/regional script language if query is written in native regional script
         gurmukhi_chars = sum(1 for c in question if '\u0A00' <= c <= '\u0A7F')
         devanagari_chars = sum(1 for c in question if '\u0900' <= c <= '\u097F')
         bengali_chars = sum(1 for c in question if '\u0980' <= c <= '\u09FF')
+        gujarati_chars = sum(1 for c in question if '\u0A80' <= c <= '\u0AFF')
+        odia_chars = sum(1 for c in question if '\u0B00' <= c <= '\u0B7F')
+        tamil_chars = sum(1 for c in question if '\u0B80' <= c <= '\u0BFF')
+        telugu_chars = sum(1 for c in question if '\u0C00' <= c <= '\u0C7F')
+        kannada_chars = sum(1 for c in question if '\u0C80' <= c <= '\u0CFF')
+        malayalam_chars = sum(1 for c in question if '\u0D00' <= c <= '\u0D7F')
+        urdu_chars = sum(1 for c in question if '\u0600' <= c <= '\u06FF')
+
         if gurmukhi_chars >= 2:
             language = "Punjabi"
-        elif devanagari_chars >= 2 and language == "English":
-            language = "Hindi"
-        elif bengali_chars >= 2 and language == "English":
+        elif bengali_chars >= 2:
             language = "Bengali"
+        elif gujarati_chars >= 2:
+            language = "Gujarati"
+        elif tamil_chars >= 2:
+            language = "Tamil"
+        elif telugu_chars >= 2:
+            language = "Telugu"
+        elif kannada_chars >= 2:
+            language = "Kannada"
+        elif malayalam_chars >= 2:
+            language = "Malayalam"
+        elif odia_chars >= 2:
+            language = "Odia"
+        elif urdu_chars >= 2:
+            language = "Urdu"
+        elif devanagari_chars >= 2:
+            if language == "Marathi":
+                pass
+            elif any(w in question for w in ["आहे", "कसा", "कशी", "करावा", "लागेल", "कागदपत्रे", "दाखला", "अर्ज"]):
+                language = "Marathi"
+            elif language == "English":
+                language = "Hindi"
 
         # ----------------------------------------------------
         # 1. PII Redaction & Typo Normalization
@@ -2942,7 +3033,8 @@ def api_assistant():
             query=sanitized_question,
             services_catalog=all_services,
             chroma_chunks=retrieved_chunks,
-            context_service=req_context_service
+            context_service=req_context_service,
+            language=language
         )
 
         match_status = match_result.get("status")
@@ -2962,7 +3054,11 @@ def api_assistant():
             session["active_service"] = match_result.get("active_context_service")
             context_service = match_result.get("active_context_service")
             is_grounded = match_result.get("grounded", False)
-            answer = match_result.get("answer")
+            raw_answer = match_result.get("answer")
+            if language != "English" and raw_answer:
+                answer = llm.translate_civic_text(raw_answer, target_language=language)
+            else:
+                answer = raw_answer
             sources = match_result.get("sources", [])
             best_score = 0.95 if is_grounded else 0.0
 
@@ -2983,20 +3079,25 @@ def api_assistant():
                         "source_url": cs_url
                     })
 
+            cat_ui = CATEGORY_UI_LOCALIZATION.get(language, CATEGORY_UI_LOCALIZATION["English"])
+            fees_lbl = cat_ui["fees_label"]
+            portal_lbl = cat_ui["portal_label"]
+            tip_lbl = cat_ui["footer_tip"]
+
             # Format grounded categorized response
             bullet_items = []
             for idx, cs in enumerate(cat_services[:8], 1):
                 name = cs.get("name", "Service")
                 fees = cs.get("fees", "As specified on portal")
                 url = normalize_url(cs.get("source_url")) or "https://www.india.gov.in"
-                bullet_items.append(f"{idx}. **{name}** — Fees: {fees} ([Official Portal]({url}))")
+                bullet_items.append(f"{idx}. **{name}** — {fees_lbl}: {fees} ([{portal_lbl}]({url}))")
 
             summary_list = "\n".join(bullet_items)
             answer = (
                 f"### 🏛️ {cat_title}\n\n"
                 f"{cat_desc}\n\n"
                 f"{summary_list}\n\n"
-                f"💡 *You can ask me specific details (e.g. fees, documents, or steps) about any of these services.*"
+                f"{tip_lbl}"
             )
 
         elif match_status == "matched":

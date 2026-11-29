@@ -577,6 +577,111 @@ def format_service_response(
             "tip": "(महत्त्वाची टीप: अधिकृत सरकारी पोर्टल किंवा अधिकृत केंद्रावरूनच अर्ज करा.)",
             "fee_tip": "(महत्त्वाची टीप: केवळ अधिकृत सरकारी शुल्कच भरा.)",
             "doc_tip": "(महत्त्वाची टीप: सर्व कागदपत्रांवरील नाव व जन्मतारीख तपासलेली असावी.)"
+        },
+        "Gujarati": {
+            "greeting": f"નમસ્તે {citizen_name} જી!" if citizen_name else None,
+            "intro": f"**{name}** માટે ચકાસાયેલ સરકારી માહિતી નીચે મુજબ છે:",
+            "elig_head": "### 🎯 પાત્રતા (Eligibility Criteria)",
+            "steps_head": "### 📋 અરજી કરવાની પ્રક્રિયા (Step-by-Step Process)",
+            "docs_head": "### 📄 જરૂરી દસ્તાવેજો (Documents Required)",
+            "fees_head": "### 💰 સરકારી ફી અને સમય (Fees & Time)",
+            "portal_head": "### 🔗 સત્તાવાર પોર્ટલ (Official Portal)",
+            "fee_label": "સરકારી ફી",
+            "time_label": "અંદાજિત સમય",
+            "portal_label": "સત્તાવાર વેબસાઇટ",
+            "tip": "(સલાહ: હંમેશા સત્તાવાર સરકારી પોર્ટલ અથવા માન્ય સેવા કેન્દ્ર પરથી જ અરજી કરો.)",
+            "fee_tip": "(સલાહ: માત્ર નિર્ધારિત સરકારી ફી જ ચૂકવો.)",
+            "doc_tip": "(સલાહ: ખાતરી કરો કે બધા દસ્તાવેજોમાં તમારું નામ અને જન્મ તારીખ એકસરખી હોય.)"
+        },
+        "Tamil": {
+            "greeting": f"வணக்கம் {citizen_name} அவர்களே!" if citizen_name else None,
+            "intro": f"**{name}** க்கான சரிபார்க்கப்பட்ட அரசு தகவல் கீழே கொடுக்கப்பட்டுள்ளது:",
+            "elig_head": "### 🎯 தகுதி வரம்புகள் (Eligibility Criteria)",
+            "steps_head": "### 📋 விண்ணப்பிக்கும் படிநிலைகள் (Step-by-Step Process)",
+            "docs_head": "### 📄 தேவையான ஆவணங்கள் (Documents Required)",
+            "fees_head": "### 💰 அரசு கட்டணம் மற்றும் காலம் (Fees & Time)",
+            "portal_head": "### 🔗 அதிகாரப்பூர்வ இணையதளம் (Official Portal)",
+            "fee_label": "அரசு கட்டணம்",
+            "time_label": "செயலாக்க காலம்",
+            "portal_label": "அதிகாரப்பூர்வ இணையதளம்",
+            "tip": "(குறிப்பு: எப்போதும் அதிகாரப்பூர்வ அரசு இணையதளம் அல்லது அங்கீகரிக்கப்பட்ட மையங்கள் மூலமாகவே விண்ணப்பிக்கவும்.)",
+            "fee_tip": "(குறிப்பு: நிர்ணயிக்கப்பட்ட அரசு கட்டணத்தை மட்டுமே செலுத்தவும்.)",
+            "doc_tip": "(குறிப்பு: அனைத்து ஆவணங்களிலும் உங்கள் பெயர் மற்றும் பிறந்த தேதி ஒரே மாதிரியாக இருப்பதை உறுதிசெய்யவும்.)"
+        },
+        "Telugu": {
+            "greeting": f"నమస్కారం {citizen_name} గారు!" if citizen_name else None,
+            "intro": f"**{name}** కోసం ధృవీకరించబడిన ప్రభుత్వ సమాచారం క్రింద ఇవ్వబడింది:",
+            "elig_head": "### 🎯 అర్హత ప్రమాణాలు (Eligibility Criteria)",
+            "steps_head": "### 📋 దరఖాస్తు విధానం (Step-by-Step Process)",
+            "docs_head": "### 📄 కావలసిన పత్రాలు (Documents Required)",
+            "fees_head": "### 💰 ప్రభుత్వ రుసుము మరియు సమయం (Fees & Time)",
+            "portal_head": "### 🔗 అధికారిక పోర్టల్ (Official Portal)",
+            "fee_label": "ప్రభుత్వ రుసుము",
+            "time_label": "పట్టే సమయం",
+            "portal_label": "అధికారిక వెబ్‌సైట్",
+            "tip": "(ముఖ్య సూచన: ఎల్లప్పుడూ అధికారిక ప్రభుత్వ పోర్టల్ లేదా గుర్తింపు పొందిన కేంద్రాల ద్వారా మాత్రమే దరఖాస్తు చేసుకోండి.)",
+            "fee_tip": "(ముఖ్య సూచన: నిర్దేశించిన ప్రభుత్వ రుసుమును మాత్రమే చెల్లించండి.)",
+            "doc_tip": "(ముఖ్య సూచన: అన్ని పత్రాలలో మీ పేరు మరియు పుట్టిన తేదీ సరిగ్గా ఒకేలా ఉండేలా చూసుకోండి.)"
+        },
+        "Kannada": {
+            "greeting": f"ನಮಸ್ಕಾರ {citizen_name} ಅವರೇ!" if citizen_name else None,
+            "intro": f"**{name}** ಗಾಗಿ ಪರಿಶೀಲಿಸಿದ ಸರ್ಕಾರಿ ಮಾಹಿತಿ ಕೆಳಗಿನಂತಿದೆ:",
+            "elig_head": "### 🎯 ಅರ್ಹತಾ ಮಾನದಂಡಗಳು (Eligibility Criteria)",
+            "steps_head": "### 📋 ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಹಂತಗಳು (Step-by-Step Process)",
+            "docs_head": "### 📄 ಅಗತ್ಯ ದಾಖಲೆಗಳು (Documents Required)",
+            "fees_head": "### 💰 ಸರ್ಕಾರಿ ಶುಲ್ಕ ಮತ್ತು ಕಾಲಾವಧಿ (Fees & Time)",
+            "portal_head": "### 🔗 ಅಧಿಕೃತ ಪೋರ್ಟಲ್ (Official Portal)",
+            "fee_label": "ಸರ್ಕಾರಿ ಶುಲ್ಕ",
+            "time_label": "ಅಂದಾಜು ಸಮಯ",
+            "portal_label": "ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್",
+            "tip": "(ಸಲಹೆ: ಯಾವಾಗಲೂ ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್ ಅಥವಾ ಮಾನ್ಯತೆ ಪಡೆದ ಕೇಂದ್ರಗಳ ಮೂಲಕವೇ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ.)",
+            "fee_tip": "(ಸಲಹೆ: ನಿಗದಿತ ಸರ್ಕಾರಿ ಶುಲ್ಕವನ್ನು ಮಾತ್ರ ಪಾವತಿಸಿ.)",
+            "doc_tip": "(ಸಲಹೆ: ಎಲ್ಲಾ ದಾಖಲೆಗಳಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಹುಟ್ಟಿದ ದಿನಾಂಕ ಒಂದೇ ರೀತಿಯಾಗಿರುವುದನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.)"
+        },
+        "Malayalam": {
+            "greeting": f"നമസ്കാരം {citizen_name}!" if citizen_name else None,
+            "intro": f"**{name}** സംബന്ധിച്ച ഔദ്യോഗിക വിവരങ്ങൾ താഴെ നൽകുന്നു:",
+            "elig_head": "### 🎯 യോഗ്യതാ മാനദണ്ഡങ്ങൾ (Eligibility Criteria)",
+            "steps_head": "### 📋 അപേക്ഷാ നടപടിക്രമങ്ങൾ (Step-by-Step Process)",
+            "docs_head": "### 📄 ആവശ്യമായ രേഖകൾ (Documents Required)",
+            "fees_head": "### 💰 സർക്കാർ ഫീസും സമയവും (Fees & Time)",
+            "portal_head": "### 🔗 ഔദ്യോഗിക പോർട്ടൽ (Official Portal)",
+            "fee_label": "സർക്കാർ ഫീസ്",
+            "time_label": "എടുക്കുന്ന സമയം",
+            "portal_label": "ഔദ്യോഗിക വെബ്സൈറ്റ്",
+            "tip": "(നിർദ്ദേശം: എപ്പോഴും ഔദ്യോഗിക സർക്കാർ പോർട്ടൽ അല്ലെങ്കിൽ അംഗീകൃത സേവന കേന്ദ്രങ്ങൾ വഴി മാത്രം അപേക്ഷിക്കുക.)",
+            "fee_tip": "(നിർദ്ദേശം: നിശ്ചിത സർക്കാർ ഫീസ് മാത്രം അടയ്ക്കുക.)",
+            "doc_tip": "(നിർദ്ദേശം: എല്ലാ രേഖകളിലും നിങ്ങളുടെ പേരും ജനനത്തീയതിയും കൃത്യമാണെന്ന് ഉറപ്പുവരുത്തുക.)"
+        },
+        "Urdu": {
+            "greeting": f"السلام علیکم {citizen_name}!" if citizen_name else None,
+            "intro": f"**{name}** کے لیے تصدیق شدہ سرکاری معلومات درج ذیل ہیں:",
+            "elig_head": "### 🎯 اہلیت کے معیار (Eligibility Criteria)",
+            "steps_head": "### 📋 مرحلہ وار طریقہ کار (Step-by-Step Process)",
+            "docs_head": "### 📄 مطلوبہ دستاویزات (Documents Required)",
+            "fees_head": "### 💰 سرکاری فیس اور درکار وقت (Fees & Time)",
+            "portal_head": "### 🔗 سرکاری پورٹل (Official Portal)",
+            "fee_label": "سرکاری فیس",
+            "time_label": "متوقع وقت",
+            "portal_label": "سرکاری ویب سائٹ",
+            "tip": "(مشورہ: ہمیشہ سرکاری پورٹل یا مجاز سروس سنٹر سے ہی درخواست دیں۔)",
+            "fee_tip": "(مشورہ: صرف مقررہ سرکاری فیس ہی ادا کریں۔)",
+            "doc_tip": "(مشورہ: یقینی بنائیں کہ تمام دستاویزات میں آپ کا نام اور تاریخ پیدائش یکساں ہو۔)"
+        },
+        "Odia": {
+            "greeting": f"ନମସ୍କାର {citizen_name}!" if citizen_name else None,
+            "intro": f"**{name}** ପାଇଁ ଯାଞ୍ଚ ହୋଇଥିବା ସରକାରୀ ସୂଚନା ନିମ୍ନରେ ଦିଆଗଲା:",
+            "elig_head": "### 🎯 ଯୋଗ୍ୟତା ମାନଦଣ୍ଡ (Eligibility Criteria)",
+            "steps_head": "### 📋 ପଦକ୍ଷେପ ଅନୁଯାୟୀ ପ୍ରକ୍ରିୟା (Step-by-Step Process)",
+            "docs_head": "### 📄 ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର (Documents Required)",
+            "fees_head": "### 💰 ସରକାରୀ ଫି ଏବଂ ସମୟ (Fees & Time)",
+            "portal_head": "### 🔗 ଅଫିସିଆଲ୍ ପୋର୍ଟାଲ୍ (Official Portal)",
+            "fee_label": "ସରକାରୀ ଫି",
+            "time_label": "ଆନୁମାନିକ ସମୟ",
+            "portal_label": "ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍",
+            "tip": "(ପରାମର୍ଶ: ସର୍ବଦା ଅଫିସିଆଲ୍ ସରକାରୀ ପୋର୍ଟାଲ୍ କିମ୍ବା ମାନ୍ୟତା ପ୍ରାପ୍ତ କେନ୍ଦ୍ର ମାଧ୍ୟମରେ ଆବେଦନ କରନ୍ତୁ।)",
+            "fee_tip": "(ପରାମର୍ଶ: କେବଳ ନିର୍ଦ୍ଧାରିତ ସରକାରୀ ଫି ପ୍ରଦାନ କରନ୍ତୁ।)",
+            "doc_tip": "(ପରାମର୍ଶ: ନିଶ୍ଚିତ କରନ୍ତୁ ଯେ ସମସ୍ତ କାଗଜପତ୍ରରେ ଆପଣଙ୍କ ନାମ ଏବଂ ଜନ୍ମ ତାରିଖ ସମାନ ରହିଛି।)"
         }
     }
 
@@ -670,6 +775,40 @@ def format_service_response(
     parts.append(portal_text)
 
     return "\n\n".join(parts)
+
+
+def translate_civic_text(text: str, target_language: str = "Hindi") -> str:
+    """
+    Translate civic advisory or procedural text into the citizen's target regional language,
+    faithfully preserving all markdown formatting, bullet points, official portal links, and statutory laws.
+    """
+    if not text or target_language in ["English", "en"]:
+        return text
+    if not is_llm_available():
+        return text
+
+    prompt = f"""You are an official government translator for Indian civic portals.
+Translate the following civic advisory and procedure text into natural, respectful, and crystal-clear {target_language}.
+
+Translation Rules:
+1. Preserve all markdown structure (headings ###, bold labels **, bullet lists •, numbered lists 1., 2.).
+2. DO NOT translate or modify official URLs, website addresses, phone numbers (e.g. 1930, 100), or statutory legal acts (e.g. RBD Act Section 13, Form 10D).
+3. Ensure natural, fluent phrasing appropriate for Indian citizens in {target_language}.
+4. Return ONLY the translated markdown text with no meta-commentary.
+
+Text to translate:
+---
+{text}
+---
+"""
+    try:
+        res = _call_gemini(contents=prompt)
+        translated = (res.text or "").strip()
+        if translated:
+            return translated
+    except Exception as e:
+        print("Civic text translation fallback:", repr(e))
+    return text
 
 
 def generate_assistant_response(

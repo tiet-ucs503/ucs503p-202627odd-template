@@ -1,4 +1,7 @@
-# Weekly Progress Report – BharatAssist
+▪Therefore, confidence will be low if X appears much more frequently than X
+and Y appearing together.
+▪A high level of confidence shows that the rule is often enough to justify a
+decision based on it.# Weekly Progress Report – BharatAssist
 
 ## Work Completed This Week
 

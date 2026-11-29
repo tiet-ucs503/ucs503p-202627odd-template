@@ -688,6 +688,177 @@ class DynamicServiceMatchingTestSuite(unittest.TestCase):
         self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
         self.assertEqual(data.get("language"), "Punjabi")
 
+    def test_hindi_old_age_pension_documents(self):
+        """Hindi regional query: Old Age Pension document inquiry resolves to Senior Citizen Pension."""
+        res = self.client.post("/api/assistant", json={
+            "question": "मुझे वृद्धावस्था पेंशन के लिए कौन से दस्तावेज चाहिए?",
+            "language": "Hindi"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Hindi")
+        ans = data.get("answer", "")
+        self.assertTrue("आवश्यक दस्तावेज़" in ans or "nsap.nic.in" in ans.lower())
+
+    def test_bengali_old_age_pension_documents(self):
+        """Bengali regional query: Resolves to Senior Citizen Pension and auto-detects language."""
+        res = self.client.post("/api/assistant", json={
+            "question": "বার্ধক্য ভাতার জন্য কি কি কাগজপত্র লাগবে?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Bengali")
+
+    def test_marathi_old_age_pension_documents(self):
+        """Marathi regional query: Resolves to Senior Citizen Pension."""
+        res = self.client.post("/api/assistant", json={
+            "question": "वृद्धापकाळ पेन्शनसाठी काय कागदपत्रे लागतील?",
+            "language": "Marathi"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Marathi")
+
+    def test_gujarati_old_age_pension_documents(self):
+        """Gujarati regional query: Resolves to Senior Citizen Pension and auto-detects language."""
+        res = self.client.post("/api/assistant", json={
+            "question": "વૃદ્ધાવસ્થા પેન્શન માટે કયા દસ્તાવેજો જોઈએ?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Gujarati")
+
+    def test_tamil_old_age_pension_documents(self):
+        """Tamil regional query: Resolves to Senior Citizen Pension and auto-detects language."""
+        res = self.client.post("/api/assistant", json={
+            "question": "முதியோர் ஓய்வூதியத்திற்கு என்ன ஆவணங்கள் வேண்டும்?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Tamil")
+
+    def test_telugu_old_age_pension_documents(self):
+        """Telugu regional query: Resolves to Senior Citizen Pension and auto-detects language."""
+        res = self.client.post("/api/assistant", json={
+            "question": "వృద్ధాప్య పింఛనుకు ఏ పత్రాలు కావాలి?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Telugu")
+
+    def test_kannada_old_age_pension_documents(self):
+        """Kannada regional query: Resolves to Senior Citizen Pension and auto-detects language."""
+        res = self.client.post("/api/assistant", json={
+            "question": "ವೃದ್ಧಾಪ್ಯ ವೇತನಕ್ಕೆ ಯಾವ ದಾಖಲೆಗಳು ಬೇಕು?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Kannada")
+
+    def test_malayalam_old_age_pension_documents(self):
+        """Malayalam regional query: Resolves to Senior Citizen Pension and auto-detects language."""
+        res = self.client.post("/api/assistant", json={
+            "question": "വാർദ്ധക്യ പെൻഷന് എന്തൊക്കെ രേഖകൾ വേണം?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Malayalam")
+
+    def test_odia_old_age_pension_documents(self):
+        """Odia regional query: Resolves to Senior Citizen Pension and auto-detects language."""
+        res = self.client.post("/api/assistant", json={
+            "question": "ବୃଦ୍ଧାବସ୍ଥା ପେନସନ ପାଇଁ କଣ କାଗଜପତ୍ର ଦରକାର?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Odia")
+
+    def test_urdu_old_age_pension_documents(self):
+        """Urdu regional query: Resolves to Senior Citizen Pension and auto-detects language."""
+        res = self.client.post("/api/assistant", json={
+            "question": "اولڈ ایج پنشن کے لیے کون سے دستاویزات درکار ہیں؟",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Senior Citizen Pension")
+        self.assertEqual(data.get("language"), "Urdu")
+
+    def test_hindi_driving_licence_application(self):
+        """Hindi query: 'ड्राइविंग लाइसेंस कैसे बनवाएं?' maps to Driving Licence."""
+        res = self.client.post("/api/assistant", json={
+            "question": "ड्राइविंग लाइसेंस कैसे बनवाएं?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Driving Licence (New / Learner)")
+        self.assertEqual(data.get("language"), "Hindi")
+
+    def test_gujarati_pan_card_application(self):
+        """Gujarati query: 'નવા પાન કાર્ડ માટે કેવી રીતે અરજી કરવી?' maps to PAN Card Application."""
+        res = self.client.post("/api/assistant", json={
+            "question": "નવા પાન કાર્ડ માટે કેવી રીતે અરજી કરવી?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "PAN Card Application")
+        self.assertEqual(data.get("language"), "Gujarati")
+
+    def test_telugu_land_records(self):
+        """Telugu query: 'భూమి రికార్డులు ఎలా చూడాలి?' maps to Land Records & RoR."""
+        res = self.client.post("/api/assistant", json={
+            "question": "భూమి రికార్డులు ఎలా చూడాలి?",
+            "language": "English"
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertTrue(data.get("grounded"))
+        self.assertEqual(data.get("context_service"), "Land Records & RoR (AnyROR/Bhulekh)")
+        self.assertEqual(data.get("language"), "Telugu")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -82,16 +82,16 @@ def phrase_in_text(phrase: str, text: str) -> bool:
     Check if a word or phrase exists in text with robust boundary matching.
     For ASCII phrases, enforces word boundaries \\b to prevent false positive substring matches
     (e.g., 'car' in 'card').
-    For Indic / multilingual scripts (Devanagari, Gurmukhi, etc., where combining marks like matras
-    and nuktas break Python's ASCII-centric \\w and \\b), enforces non-Indic-word boundaries
-    using Unicode range (?<![a-zA-Z0-9\\u0900-\\u0D7F]) and (?![a-zA-Z0-9\\u0900-\\u0D7F]).
+    For Indic / multilingual scripts (Devanagari, Gurmukhi, Bengali, Gujarati, Tamil, Telugu,
+    Kannada, Malayalam, Odia, Urdu), enforces non-Indic-word boundaries
+    using Unicode range (?<![a-zA-Z0-9\\u0900-\\u0D7F\\u0600-\\u06FF]) and (?![a-zA-Z0-9\\u0900-\\u0D7F\\u0600-\\u06FF]).
     """
     if not phrase or not text:
         return False
     phrase = phrase.strip().lower()
     text = text.lower()
     if any(ord(c) > 127 for c in phrase):
-        pat = rf"(?<![a-zA-Z0-9\u0900-\u0D7F]){re.escape(phrase)}(?![a-zA-Z0-9\u0900-\u0D7F])"
+        pat = rf"(?<![a-zA-Z0-9\u0900-\u0D7F\u0600-\u06FF]){re.escape(phrase)}(?![a-zA-Z0-9\u0900-\u0D7F\u0600-\u06FF])"
         return bool(re.search(pat, text))
     else:
         return bool(re.search(rf"\b{re.escape(phrase)}\b", text))
@@ -101,41 +101,56 @@ ACTION_KEYWORDS = {
     "update": [
         "update", "change", "modify", "edit", "shift", "moved", "moving",
         "changed", "updating", "changing", "address change", "update address",
-        "change address", "mobile update", "phone update", "अपडेट", "बदलना", "बदलाव", "सुधार", "ਅਪਡੇਟ", "ਬਦਲਣਾ", "ਸੋਧ"
+        "change address", "mobile update", "phone update", "badalna", "badlav",
+        "अपडेट", "बदलना", "बदलाव", "सुधार", "ਅਪਡੇਟ", "ਬਦਲਣਾ", "ਸੋਧ", "পরিবর্তন", "বদল",
+        "बदलणे", "સુધારો", "માહિતી બદલવી", "மாற்றுதல்", "புதுப்பித்தல்", "మార్పు", "నవీకరణ",
+        "ಬದಲಾವಣೆ", "മാറ്റം", "ପରିବର୍ତ୍ତନ", "تبدیل"
     ],
     "correction": [
         "correction", "correct", "fix", "rectify", "mistake", "spelling",
-        "wrong", "name change", "dob correction", "date of birth correction", "संशोधन", "ਸੁਧਾਰ"
+        "wrong", "name change", "dob correction", "date of birth correction", "sudhar",
+        "संशोधन", "सुधार", "ਦੁਰੁੱਸਤੀ", "ਸੁਧਾਰ", "সংশোধন", "दुरुस्ती", "ભૂલ સુધારવી",
+        "திருத்தம்", "సవరణ", "ತಿದ್ದುಪಡಿ", "തിരുത്തൽ", "ସଂଶୋଧନ", "درستگی"
     ],
     "renewal": [
         "renew", "renewal", "renewing", "expire", "expired", "re-issue",
-        "reissue", "extend", "validity", "नवीनीकरण", "ਰੀਨਿਊ"
+        "reissue", "extend", "validity", "नवीनीकरण", "ਰੀਨਿਊ", "ਨਵੀਨੀਕਰਨ", "নবায়ন",
+        "नूतनीकरण", "રીન્યુ", "புதுப்பித்தல்", "పునరుద్ధరణ", "ನವೀಕರಣ", "പുതുക്കൽ",
+        "ନବୀକରଣ", "تجدید"
     ],
     "replacement": [
         "duplicate", "lost", "damaged", "replacement", "replace",
-        "stolen", "missing", "misplaced", "reprint", "pvc", "pvc card", "डुप्लीकेट", "ਗੁੰਮ"
+        "stolen", "missing", "misplaced", "reprint", "pvc", "pvc card", "kho gaya", "gum ho gaya",
+        "डुप्लीकेट", "खो गया", "ਗੁੰਮ", "ਡੁਪਲੀਕੇਟ", "হারিয়ে গেছে", "ডুপ্লিকেট",
+        "हरवले", "ખોવાઈ ગયું", "நகல்", "డూప్లికేట్", "ಕಳೆದುಹೋದ", "ഡ്യൂപ്ലിക്കേറ്റ്", "ହଜିଯାଇଛି", "گم شدہ"
     ],
     "grievance": [
         "grievance", "complaint", "complain", "report fraud", "report problem",
         "consumer court", "consumer forum", "redressal", "cpgrams", "cyber crime",
-        "cyber fraud", "fir", "police complaint", "शिकायत", "ਸਿਕਾਇਤ"
+        "cyber fraud", "fir", "police complaint", "शिकायत", "ਸਿਕਾਇਤ", "ਸ਼ਿਕਾਇਤ", "অভিযোগ",
+        "तक्रार", "ફરિયાદ", "புகார்", "ఫిర్యాదు", "ದೂರು", "പരാതി", "ଅଭିଯୋଗ", "شکایت"
     ],
     "status_check": [
         "status", "track", "tracking", "check status", "application status",
-        "where is my", "dispatch status", "appointment status", "स्थिति", "ਸਟੇਟਸ"
+        "where is my", "dispatch status", "appointment status", "स्थिति", "ਸਟੇਟਸ",
+        "অবস্থা", "स्थिती", "સ્થિતિ", "நிலை", "స్థితి", "ಸ್ಥಿತಿ", "അവസ്ഥ", "ସ୍ଥିତି", "اسٹیٹس"
     ],
     "linking": [
-        "link", "linking", "linked", "seed", "seeding", "connect", "जोड़ना", "ਲਿੰਕ"
+        "link", "linking", "linked", "seed", "seeding", "connect", "जोड़ना", "ਲਿੰਕ",
+        "সংযুক্ত", "जोडणे", "જોડાણ", "இணைத்தல்", "అనుసంధానం", "ಜೋಡಣೆ", "ബന്ധിപ്പിക്കുക", "ସଂଯୋଗ", "منسلک"
     ],
     "transfer": [
-        "transfer", "ownership transfer", "change of ownership", "तबादला", "ਟ੍ਰਾਂਸਫਰ"
+        "transfer", "ownership transfer", "change of ownership", "तबादला", "ਟ੍ਰਾਂਸਫਰ",
+        "হস্তান্তর", "वर्ग करणे", "તબદીલી", "மாற்றுதல்", "బదిలీ", "ವರ್ಗಾವಣೆ", "കൈമാറ്റം", "ସ୍ଥାନାନ୍ତର", "منتقلی"
     ],
     "new_application": [
         "apply", "application", "new", "fresh", "register", "registration",
         "enrol", "enrolment", "make", "create", "issue", "get a new",
-        "banwana", "banaye", "banvana", "apply karna",
+        "banwana", "banaye", "banvana", "apply karna", "kaise banega", "kaise banaye",
         "अप्लाई", "आवेदन", "बनवाना", "बनवाएं", "नया", "रजिस्ट्रेशन", "ਅਪਲਾਈ", "ਬਣਵਾਉਣਾ", "ਨਵਾਂ", "ਬਣਾਉਣਾ",
-        "ਚਾਹੀਦਾ", "ਚਾਹੀਦੇ", "ਲੋੜੀਂਦਾ", "ਲੋੜੀਂਦੇ"
+        "ਚਾਹੀਦਾ", "ਚਾਹੀਦੇ", "ਲੋੜੀਂਦਾ", "ਲੋੜੀਂਦੇ", "আবেদন", "নতুন", "अर्ज", "नवीन",
+        "અરજી", "નવું", "விண்ணப்பம்", "புதிய", "దరఖాస్తు", "కొత్త", "ಅರ್ಜಿ", "ಹೊಸ",
+        "അപേക്ഷ", "പുതിയ", "ଆବେଦନ", "ନୂତନ", "درخواست", "نیا"
     ]
 }
 
@@ -143,32 +158,133 @@ INFO_REQUEST_PATTERNS = {
     "documents": [
         "document", "documents", "docs", "paperwork", "proof", "proofs",
         "id proof", "address proof", "what do i need to submit", "required documents",
+        "kya documents", "kaun se documents", "kya chahiye", "documents chahiye",
+        # Punjabi
         "ਦਸਤਾਵੇਜ਼", "ਕਾਗਜ਼ਾਤ", "ਕਾਗਜ਼", "ਸਬੂਤ", "ਕਿਹੜੇ ਦਸਤਾਵੇਜ਼", "ਕੀ ਕਾਗਜ਼", "ਕਿਹੜੇ ਕਾਗਜ਼", "ਕੀ ਚਾਹੀਦਾ", "ਚਾਹੀਦੇ ਹਨ", "ਲੋੜੀਂਦੇ ਦਸਤਾਵੇਜ਼",
-        "दस्तावेज़", "दस्तावेज", "कागजात", "कागज़", "प्रमाण पत्र", "क्या दस्तावेज", "कौन से दस्तावेज", "क्या चाहिए"
+        # Hindi
+        "दस्तावेज़", "दस्तावेज", "कागजात", "कागज़", "प्रमाण पत्र", "क्या दस्तावेज", "कौन से दस्तावेज", "क्या चाहिए", "कागजात चाहिए",
+        # Bengali
+        "কাগজপত্র", "নথিপত্র", "দলিল", "প্রমাণপত্র", "কি কি কাগজ লাগবে", "কি লাগবে",
+        # Marathi
+        "कागदपत्रे", "कागदपत्र", "पुरावे", "काय कागदपत्रे लागतील", "काय लागेल",
+        # Gujarati
+        "દસ્તાવેજો", "પુરાવા", "કાગળો", "કયા દસ્તાવેજો જોઈએ", "શું જોઈએ",
+        # Tamil
+        "ஆவணங்கள்", "சான்றிதழ்கள்", "தேவையான ஆவணங்கள்", "என்ன ஆவணங்கள் வேண்டும்",
+        # Telugu
+        "పత్రాలు", "కావలసిన పత్రాలు", "ధృవీకరణ పత్రాలు", "ఏ పత్రాలు కావాలి",
+        # Kannada
+        "ದಾಖಲೆಗಳು", "ಅಗತ್ಯ ದಾಖಲೆಗಳು", "ಯಾವ ದಾಖಲೆಗಳು ಬೇಕು",
+        # Malayalam
+        "രേഖകൾ", "ആവശ്യമായ രേഖകൾ", "എന്തൊക്കെ രേഖകൾ വേണം",
+        # Odia
+        "କାଗଜପତ୍ର", "ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର", "ପ୍ରମାଣପତ୍ର",
+        # Urdu
+        "دستاویزات", "ضروری کاغذات", "کاغذات", "ثبوت"
     ],
     "fees": [
         "fee", "fees", "cost", "price", "how much", "charges", "payment",
-        "rate", "free",
+        "rate", "free", "kitna kharcha", "kitne paise", "kitni fee",
+        # Punjabi
         "ਫੀਸ", "ਖਰਚਾ", "ਕਿੰਨੇ ਪੈਸੇ", "ਕਿੰਨੀ ਫੀਸ",
-        "फीस", "शुल्क", "खर्चा", "कितने पैसे", "कितना खर्चा"
+        # Hindi
+        "फीस", "शुल्क", "खर्चा", "कितने पैसे", "कितना खर्चा", "लागत",
+        # Bengali
+        "ফি", "খরচ", "কত টাকা", "সরকারি ফি",
+        # Marathi
+        "शुल्क", "फी", "खर्च", "किती शुल्क", "पैसे",
+        # Gujarati
+        "ફી", "ખર્ચ", "કેટલા રૂપિયા", "સરકારી ફી",
+        # Tamil
+        "கட்டணம்", "செலவு", "எவ்வளவு கட்டணம்",
+        # Telugu
+        "ఫీజు", "ఖర్చు", "ఎంత ఫీజు",
+        # Kannada
+        "ಶುಲ್ಕ", "ವೆಚ್ಚ", "ಎಷ್ಟು ಶುಲ್ಕ",
+        # Malayalam
+        "ഫീസ്", "ചെലവ്", "എത്ര ഫീസ്",
+        # Odia
+        "ଫି", "ଖର୍ଚ୍ଚ", "କେତେ ଟଙ୍କା",
+        # Urdu
+        "فیس", "خرچہ", "کتنی فیس"
     ],
     "processing_time": [
         "time", "processing time", "duration", "how long", "days", "timeline",
-        "when will i get", "tat",
+        "when will i get", "tat", "kitna time", "kitne din",
+        # Punjabi
         "ਕਿੰਨਾ ਸਮਾਂ", "ਕਿੰਨੇ ਦਿਨ", "ਸਮਾਂ", "ਦਿਨ ਲੱਗਣਗੇ",
-        "कितना समय", "कितने दिन", "समय लगेगा"
+        # Hindi
+        "कितना समय", "कितने दिन", "समय लगेगा", "कार्य दिवस",
+        # Bengali
+        "কত সময় লাগবে", "কত দিন লাগবে", "সময়সীমা",
+        # Marathi
+        "किती दिवस लागतील", "कालावधी", "किती वेळ",
+        # Gujarati
+        "કેટલો સમય લાગશે", "કેટલા દિવસ લાગશે", "સમયગાળો",
+        # Tamil
+        "ஆகும் காலம்", "எத்தனை நாட்கள் ஆகும்",
+        # Telugu
+        "ఎంత సమయం పడుతుంది", "ఎన్ని రోజులు",
+        # Kannada
+        "ಎಷ್ಟು ದಿನಗಳು", "ಕಾಲಾವಧಿ",
+        # Malayalam
+        "എത്ര ദിവസം വേണം", "സമയം",
+        # Odia
+        "କେତେ ଦିନ ଲାଗିବ", "ସମୟ",
+        # Urdu
+        "کتنا وقت لگے گا", "کتنے دن"
     ],
     "eligibility": [
         "eligible", "eligibility", "who can apply", "age limit", "criteria",
-        "condition", "qualify", "income limit",
+        "condition", "qualify", "income limit", "kaun apply kar sakta hai", "kya eligibility hai",
+        # Punjabi
         "ਯੋਗਤਾ", "ਸ਼ਰਤਾਂ", "ਕੌਣ ਅਪਲਾਈ ਕਰ ਸਕਦਾ ਹੈ", "ਕੌਣ ਯੋਗ ਹੈ",
-        "पात्रता", "शर्तें", "कौन आवेदन कर सकता है", "कौन पात्र है"
+        # Hindi
+        "पात्रता", "शर्तें", "कौन आवेदन कर सकता है", "कौन पात्र है", "योग्यता",
+        # Bengali
+        "যোগ্যতা", "শর্তাবলী", "কে আবেদন করতে পারে",
+        # Marathi
+        "पात्रता", "अटी", "कोण अर्ज करू शकतो",
+        # Gujarati
+        "લાયકાત", "શરતો", "કોણ અરજી કરી શકે",
+        # Tamil
+        "தகுதி", "விதிகள்", "யார் விண்ணப்பிக்கலாம்",
+        # Telugu
+        "అర్హత", "నిబంధనలు", "ఎవరు దరఖాస్తు చేసుకోవచ్చు",
+        # Kannada
+        "ಅರ್ಹತೆ", "ಷರತ್ತುಗಳು", "ಯಾರು ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು",
+        # Malayalam
+        "യോഗ്യത", "മാനദണ്ഡങ്ങൾ", "ആർക്കൊക്കെ അപേക്ഷിക്കാം",
+        # Odia
+        "ଯୋଗ୍ୟତା", "ସର୍ତ୍ତାବଳୀ",
+        # Urdu
+        "اہلیت", "شرائط", "کون اپلائی کر سکتا ہے"
     ],
     "steps": [
         "how to", "procedure", "process", "steps", "guide", "where do i apply",
-        "how can i", "how do i", "portal", "way to",
+        "how can i", "how do i", "portal", "way to", "kaise kare", "kaise apply kare", "kya tarika hai",
+        # Punjabi
         "ਕਿਵੇਂ ਅਪਲਾਈ ਕਰਨਾ", "ਕਿਵੇਂ ਕਰੀਏ", "ਤਰੀਕਾ", "ਪ੍ਰਕਿਰਿਆ", "ਕਿਵੇਂ ਬਣੇਗਾ", "ਕਿਵੇਂ ਬਣਵਾਈਏ",
-        "कैसे करें", "कैसे अप्लाई करें", "प्रक्रिया", "तरीका", "कैसे बनेगा", "कैसे बनवाएं"
+        # Hindi
+        "कैसे करें", "कैसे अप्लाई करें", "प्रक्रिया", "तरीका", "कैसे बनेगा", "कैसे बनवाएं", "आवेदन कैसे करें",
+        # Bengali
+        "কিভাবে আবেদন করবেন", "আবেদন পদ্ধতি", "প্রক্রিয়া", "পদ্ধতি", "কিভাবে করব",
+        # Marathi
+        "अर्ज कसा करावा", "प्रक्रिया", "पद्धत", "कसे करावे",
+        # Gujarati
+        "કેવી રીતે અરજી કરવી", "પ્રક્રિયા", "પદ્ધતિ", "કેવી રીતે બનાવવું",
+        # Tamil
+        "விண்ணப்பிக்கும் முறை", "எப்படி விண்ணப்பிப்பது", "நடைமுறை",
+        # Telugu
+        "దరఖాస్తు విధానం", "ఎలా దరఖాస్తు చేయాలి", "పద్ధతి",
+        # Kannada
+        "ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ", "ಹೇಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸುವುದು", "ಕ್ರಮ",
+        # Malayalam
+        "അപേക്ഷിക്കേണ്ട വിധം", "നടപടിക്രമം", "എങ്ങനെ അപേക്ഷിക്കാം",
+        # Odia
+        "କିପରି ଆବେଦନ କରିବେ", "ପ୍ରକ୍ରିୟା", "ନିୟମ",
+        # Urdu
+        "درخواست کا طریقہ", "کیسے اپلائی کریں", "طریقہ کار"
     ]
 }
 
@@ -190,125 +306,191 @@ GENERIC_AMBIGUOUS_PATTERNS = [
 
 # Canonical service anchors mapping common phrases/abbreviations to primary keywords
 CORE_SERVICE_SYNONYMS = {
-    "aadhaar": ["aadhaar", "aadhar", "adhar", "uidai", "uid", "आधार", "ਆਧਾਰ", "आधार कार्ड", "ਆਧਾਰ ਕਾਰਡ"],
-    "pan": ["pan", "pan card", "pancard", "nsdl", "utiitsl", "incometax", "पैन", "पैन कार्ड", "ਪੈਨ ਕਾਰਡ"],
-    "passport": ["passport", "tatkal", "passport seva", "psk", "पासपोर्ट", "ਪਾਸਪੋਰਟ"],
-    "driving_licence": ["driving licence", "driving license", "dl", "driver licence", "driver license", "learner licence", "learners licence", "learning licence", "ड्राइविंग लाइसेंस", "ਡਰਾਈਵਿੰਗ ਲਾਇਸੈਂਸ", "लाइसेंस", "ਲਾਇਸੈਂਸ"],
+    "aadhaar": [
+        "aadhaar", "aadhar", "adhar", "uidai", "uid", "आधार", "ਆਧਾਰ", "आधार कार्ड", "ਆਧਾਰ ਕਾਰਡ",
+        "আধার", "ಆಧಾರ್", "ஆதார்", "ఆధార్", "આધાર", "ആധാർ", "ଆଧାର", "آدھار"
+    ],
+    "pan": [
+        "pan", "pan card", "pancard", "nsdl", "utiitsl", "incometax", "पैन", "पैन कार्ड", "ਪੈਨ ਕਾਰਡ",
+        "প্যান", "பான் கார்டு", "పాన్ కార్డు", "ಪ್ಯಾನ್ ಕಾರ್ಡ್", "પાન કાર્ડ", "പാൻ കാർഡ്", "ପାନ କାର୍ଡ", "پین کارڈ"
+    ],
+    "passport": [
+        "passport", "tatkal", "passport seva", "psk", "पासपोर्ट", "ਪਾਸਪੋਰਟ",
+        "পাসপোর্ট", "பாஸ்போர்ட்", "పాస్‌పోర్ట్", "ಪಾಸ್‌ಪೋರ್ಟ್", "પાસપોર્ટ", "പാസ്പോർട്ട്", "ପାସପୋର୍ଟ", "پاسپورٹ"
+    ],
+    "driving_licence": [
+        "driving licence", "driving license", "dl", "driver licence", "driver license", "learner licence", "learners licence", "learning licence",
+        "ड्राइविंग लाइसेंस", "ਡਰਾਈਵਿੰਗ ਲਾਇਸੈਂਸ", "लाइसेंस", "ਲਾਇਸੈਂਸ",
+        "ড্রাইভিং লাইসেন্স", "டிரைவிங் லைசென்ஸ்", "డ్రైవింగ్ లైసెన్స్", "ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್", "ડ્રાઇવિંગ લાયસન્સ", "ഡ്രൈവിംഗ് ലൈസൻസ്", "ଡ୍ରାଇଭିଂ ଲାଇସେନ୍ସ", "ڈرائیونگ لائسنس"
+    ],
     "liquor_license": ["liquor license", "liquor licence", "liquor permit", "bar license", "bar licence", "alcohol permit", "excise license", "excise licence", "beer license", "wine license", "party liquor permit", "occasional liquor permit", "commercial liquor", "theka", "liquor", "alcohol licence", "alcohol license", "beer bar", "शराब", "शराब लाइसेंस", "ठेका", "दारू", "ਸ਼ਰਾਬ ਲਾਇਸੈਂਸ"],
-    "arms_license": ["arms license", "arms licence", "gun license", "gun licence", "pistol license", "weapon license", "rifle license", "firearm license", "firearm licence", "ndal", "alis", "हथियार", "बंदूक लाइसेंस"],
-    "trade_license": ["trade license", "trade licence", "shop license", "shop licence", "shop and establishment", "commercial licence", "commercial license", "municipal trade", "ट्रेड लाइसेंस", "दुकान लाइसेंस"],
-    "fire_noc": ["fire noc", "fire safety", "fire license", "fire licence", "fire safety certificate", "फायर एनओसी"],
+    "arms_license": ["arms license", "arms licence", "gun license", "gun licence", "pistol license", "weapon license", "rifle license", "firearm license", "firearm licence", "ndal", "alis", "हथियार", "बंदूक लाइसेंस", "ਹਥਿਆਰ ਲਾਇਸੈਂਸ"],
+    "trade_license": ["trade license", "trade licence", "shop license", "shop licence", "shop and establishment", "commercial licence", "commercial license", "municipal trade", "ट्रेड लाइसेंस", "दुकान लाइसेंस", "ਵਪਾਰ ਲਾਇਸੈਂਸ", "ট্রেড লাইসেন্স", "வணிக உரிமம்", "వాణిజ్య లైసెన్స్"],
+    "fire_noc": ["fire noc", "fire safety", "fire license", "fire licence", "fire safety certificate", "फायर एनओसी", "ਅੱਗ ਸੁਰੱਖਿਆ"],
     "senior_citizen": [
         "senior citizen", "senior citizen card", "elderly card", "old age card",
         "senior citizen certificate", "senior citizen pension", "old age pension",
-        "वरिष्ठ नागरिक", "बुजुर्ग कार्ड", "वृद्धावस्था पेंशन", "बुढ़ापा पेंशन", "वृद्धावस्था", "बुजुर्ग पेंशन",
-        "ਬੁਢਾਪਾ ਪੈਨਸ਼ਨ", "ਬੁਢਾਪਾ", "ਬਜ਼ੁਰਗ", "ਬਜ਼ੁਰਗ ਪੈਨਸ਼ਨ", "ਸੀਨੀਅਰ ਸਿਟੀਜ਼ਨ"
+        "वरिष्ठ नागरिक", "बुजुर्ग कार्ड", "वृद्धावस्था पेंशन", "बुढ़ापा पेंशन", "वृद्धावस्था", "बुजुर्ग पेंशन", "बुजुर्ग",
+        "ਬੁਢਾਪਾ ਪੈਨਸ਼ਨ", "ਬੁਢਾਪਾ", "ਬਜ਼ੁਰਗ", "ਬਜ਼ੁਰਗ ਪੈਨਸ਼ਨ", "ਸੀਨੀਅਰ ਸਿਟੀਜ਼ਨ",
+        "বার্ধক্য", "বার্ধক্য ভাতা", "বার্ধক্য পেনশন",
+        "वृद्धापकाळ", "वृद्धापकाळ पेन्शन",
+        "વૃદ્ધાવસ્થા", "વૃદ્ધાવસ્થા પેન્શન",
+        "மூத்த குடிமக்கள்", "மூத்த குடிமக்கள் ஓய்வூதியம்", "முதியோர்", "முதியோர் ஓய்வூதியம்",
+        "వృద్ధాప్య", "వృద్ధాప్య పింఛను",
+        "ವೃದ್ಧಾಪ್ಯ", "ವೃದ್ಧಾಪ್ಯ ವೇತನ",
+        "വാർദ്ധക്യ", "വാർദ്ധക്യ പെൻഷൻ",
+        "ବୃଦ୍ଧାବସ୍ଥା", "ବାର୍ଦ୍ଧକ୍ୟ", "ବାର୍ଦ୍ଧକ୍ୟ ଭତ୍ତା", "ବୃଦ୍ଧାବସ୍ଥା ପେନସନ",
+        "اولڈ ایج", "اولڈ ایج پنشن", "بزرگ"
     ],
-    "widow_pension": ["widow pension", "widow", "विधवा पेंशन", "विधवा", "ਵਿਧਵਾ ਪੈਨਸ਼ਨ", "ਵਿਧਵਾ"],
-    "disability_pension": ["disability pension", "handicapped pension", "divyang pension", "दिव्यांग पेंशन", "विकलांग पेंशन", "ਅਪਾਹਜ ਪੈਨਸ਼ਨ", "ਦਿਵਿਆਂਗ ਪੈਨਸ਼ਨ"],
-    "udid": ["udid", "disability card", "disability certificate", "handicapped certificate", "divyang card", "swavlamban", "दिव्यांग", "विकलांग कार्ड"],
-    "ews": ["ews", "ews certificate", "economically weaker section", "income and asset certificate", "ईडब्ल्यूएस"],
-    "legal_heir": ["legal heir", "varisu", "surviving member", "succession certificate", "heirship", "वारिस"],
-    "voter": ["voter", "voter id", "epic", "election card", "nvsp", "eci", "वोटर आईडी", "ਵੋਟਰ ਕਾਰਡ", "मतदाता पहचान पत्र", "ਚੋਣ ਕਾਰਡ"],
-    "ration": ["ration card", "rationcard", "ration", "pds", "nfsa", "राशन कार्ड", "ਰਾਸ਼ਨ ਕਾਰਡ", "ਰਾਸ਼ਨ"],
-    "vehicle": ["vehicle", "rc", "registration certificate", "car registration", "bike registration", "vahan", "वाहन पंजीकरण", "आरसी"],
-    "pf": ["pf", "epf", "epfo", "provident fund", "uan", "पीएफ"],
-    "esic": ["esic", "esi", "employee state insurance", "ईएसआईसी"],
-    "ayushman": ["ayushman", "pmjay", "pm-jay", "golden card", "health card", "आयुष्मान", "गोल्डन कार्ड"],
-    "pmkisan": ["pm kisan", "pm-kisan", "pmkisan", "kisan samman", "पीएम किसान"],
-    "eshram": ["e-shram", "eshram", "shram card", "ई-श्रम"],
-    "birth_cert": ["birth certificate", "birth cert", "जन्म प्रमाण पत्र", "ਜਨਮ ਸਰਟੀਫਿਕੇਟ"],
-    "death_cert": ["death certificate", "death cert", "मृत्यु प्रमाण पत्र", "ਮੌਤ ਸਰਟੀਫਿਕੇਟ"],
-    "marriage_cert": ["marriage certificate", "marriage registration", "विवाह प्रमाण पत्र", "ਵਿਆਹ ਸਰਟੀਫਿਕੇਟ"],
-    "caste_cert": ["caste certificate", "community certificate", "obc certificate", "sc certificate", "st certificate", "जाति प्रमाण पत्र", "ਜਾਤੀ ਸਰਟੀਫਿਕੇਟ", "ਜਾਤ ਸਰਟੀਫਿਕੇਟ"],
-    "income_cert": ["income certificate", "आय प्रमाण पत्र", "ਆਮਦਨ ਸਰਟੀਫਿਕੇਟ", "ਇਨਕਮ ਸਰਟੀਫਿਕੇਟ"],
-    "domicile_cert": ["domicile certificate", "residence certificate", "prc", "निवास प्रमाण पत्र", "मूल निवास", "ਰਿਹਾਇਸ਼ੀ ਸਰਟੀਫਿਕੇਟ"],
-    "scholarship": ["scholarship", "nsp", "national scholarship"],
-    "udyam": ["udyam", "msme registration"],
-    "gst": ["gst", "gstin", "goods and services tax registration"],
-    "fssai": ["fssai", "food licence", "food license", "foscos"],
-    "fir": ["fir", "police complaint", "lost report"],
+    "widow_pension": [
+        "widow pension", "widow", "विधवा पेंशन", "विधवा", "ਵਿਧਵਾ ਪੈਨਸ਼ਨ", "ਵਿਧਵਾ",
+        "বিধবা ভাতা", "விதவை ஓய்வூதியம்", "వితంతు పింఛను", "ವಿಧವಾ ವೇತನ", "વિધવા પેન્શન", "വിധവാ പെൻഷൻ", "ବିଧବା ଭତ୍ତା", "بیوہ پنشن"
+    ],
+    "disability_pension": [
+        "disability pension", "handicapped pension", "divyang pension", "दिव्यांग पेंशन", "विकलांग पेंशन", "ਅਪਾਹਜ ਪੈਨਸ਼ਨ", "ਦਿਵਿਆਂਗ ਪੈਨਸ਼ਨ",
+        "প্রতিবন্ধী ভাতা", "மாற்றுத்திறனாளி ஓய்வூதியம்", "దివ్యాంగుల పింఛను", "ಅಂಗವಿಕಲ ವೇತನ", "દિવ્યાંગ પેન્શન", "ഭിന്നശേഷി പെൻഷൻ", "ଭିନ୍ନକ୍ଷମ ଭତ୍ତା", "معذور پنشن"
+    ],
+    "udid": [
+        "udid", "disability card", "disability certificate", "handicapped certificate", "divyang card", "swavlamban",
+        "दिव्यांग", "विकलांग कार्ड", "ਦਿਵਿਆਂਗ ਕਾਰਡ", "மாற்றுத்திறனாளி அட்டை", "దివ్యాంగ కార్డు", "ಅಂಗವಿಕಲರ ಪ್ರಮಾಣಪತ್ರ", "દિવ્યાંગ કાર્ડ", "ഭിന്നശേഷി കാർഡ്", "ଭିନ୍ନକ୍ଷମ ପ୍ରମାଣପତ୍ର"
+    ],
+    "ews": ["ews", "ews certificate", "economically weaker section", "income and asset certificate", "ईडब्ल्यूएस", "ਈਡਬਲਿਊਐਸ", "ইডব্লিউএস"],
+    "legal_heir": ["legal heir", "varisu", "surviving member", "succession certificate", "heirship", "वारिस", "ਵਾਰਸ", "উত্তরাধিকারী", "வாரிசு சான்றிதழ்", "వారసత్వ ధృవీకరణ పత్రం"],
+    "voter": [
+        "voter", "voter id", "epic", "election card", "nvsp", "eci", "वोटर आईडी", "ਵੋਟਰ ਕਾਰਡ", "मतदाता पहचान पत्र", "ਚੋਣ ਕਾਰਡ",
+        "ভোটার কার্ড", "வாக்காளர் அடையாள அட்டை", "ఓటరు గుర్తింపు కార్డు", "ಮತದಾರರ ಗುರುತಿನ ಚೀಟಿ", "ચૂંટણી કાર્ડ", "വോട്ടർ ഐഡി", "ଭୋଟର କାର୍ଡ", "ووٹر کارڈ"
+    ],
+    "ration": [
+        "ration card", "rationcard", "ration", "pds", "nfsa", "राशन कार्ड", "ਰਾਸ਼ਨ ਕਾਰਡ", "ਰਾਸ਼ਨ",
+        "রেশন কার্ড", "ரேஷன் கார்டு", "రేషన్ కార్డు", "ರೇಷನ್ ಕಾರ್ಡ್", "રેશન કાર્ડ", "റേഷൻ കാർഡ്", "ରାସନ କାର୍ଡ", "راشن کارڈ"
+    ],
+    "vehicle": [
+        "vehicle", "rc", "registration certificate", "car registration", "bike registration", "vahan",
+        "वाहन पंजीकरण", "आरसी", "ਗੱਡੀ ਦੀ ਆਰਸੀ", "گاڑی کی آر سی", "വാഹന രജിസ്ട്രേഷൻ", "வண்டி ஆர்சி"
+    ],
+    "pf": ["pf", "epf", "epfo", "provident fund", "uan", "पीएफ", "ਪੀਐਫ", "پروویڈنٹ فنڈ"],
+    "esic": ["esic", "esi", "employee state insurance", "ईएसआईसी", "ਈਐਸਆਈਸੀ"],
+    "ayushman": [
+        "ayushman", "pmjay", "pm-jay", "golden card", "health card", "आयुष्मान", "गोल्डन कार्ड", "ਆਯੁਸ਼ਮਾਨ ਕਾਰਡ",
+        "আয়ুষ্মান কার্ড", "ஆயுஷ்மான் அட்டை", "ఆయుష్మాన్ భారత్", "ಆಯುಷ್ಮಾನ್ ಕಾರ್ಡ್", "આયુષ્માન કાર્ડ", "ആയുഷ്മാൻ കാർഡ്", "ଆୟୁଷ୍ମାନ କାର୍ଡ", "آیوشمان کارڈ"
+    ],
+    "pmkisan": [
+        "pm kisan", "pm-kisan", "pmkisan", "kisan samman", "पीएम किसान", "ਪੀਐਮ ਕਿਸਾਨ",
+        "প্রধানমন্ত্রী কিষাণ", "பிஎம் கிசான்", "పీఎం కిసాన్", "ಪಿಎಂ ಕಿಸಾನ್", "પીએમ કિસાન", "പിഎം കിസാൻ", "ପିଏମ କିଷାନ", "پی ایم کسان"
+    ],
+    "eshram": ["e-shram", "eshram", "shram card", "ई-श्रम", "ਈ-ਸ਼੍ਰਮ", "ই-শ্রম", "இ-ஷ்ராம்", "ఈ-శ్రమ్", "ಇ-ಶ್ರಮ್", "ઈ-શ્રમ", "ഇ-ശ്രം", "ଇ-ଶ୍ରମ", "ای شرم"],
+    "birth_cert": [
+        "birth certificate", "birth cert", "जन्म प्रमाण पत्र", "ਜਨਮ ਸਰਟੀਫਿਕੇਟ",
+        "জন্ম সনদ", "பிறப்பு சான்றிதழ்", "జనన ధృవీకరణ పత్రం", "ಜನನ ಪ್ರಮಾಣಪತ್ರ", "જન્મ પ્રમાણપત્ર", "ജനന സർട്ടിഫിക്കറ്റ്", "ଜନ୍ମ ପ୍ରମାଣପତ୍ର", "پیدائش سرٹیفکیٹ"
+    ],
+    "death_cert": [
+        "death certificate", "death cert", "मृत्यु प्रमाण पत्र", "ਮੌਤ ਸਰਟੀਫਿਕੇਟ",
+        "মৃত্যু সনদ", "இறப்பு சான்றிதழ்", "మరణ ధృవీకరణ పత్రం", "ಮರಣ ಪ್ರಮಾಣಪತ್ರ", "મૃત્યુ પ્રમાણપત્ર", "മരണ സർട്ടിഫിക്കറ്റ്", "ମୃତ୍ୟୁ ପ୍ରମାଣପତ୍ର", "موت کا سرٹیفکیٹ"
+    ],
+    "marriage_cert": [
+        "marriage certificate", "marriage registration", "विवाह प्रमाण पत्र", "ਵਿਆਹ ਸਰਟੀਫਿਕੇਟ",
+        "বিবাহ সনদ", "திருமண சான்றிதழ்", "వివాహ ధృవీకరణ పత్రం", "ವಿವಾಹ ಪ್ರಮಾಣಪತ್ರ", "લગ્ન નોંધણી", "വിവാഹ സർട്ടിഫിക്കറ്റ്", "ବିବାହ ପ୍ରମାଣପତ୍ର", "شادی کا سرٹیفکیٹ"
+    ],
+    "caste_cert": [
+        "caste certificate", "community certificate", "obc certificate", "sc certificate", "st certificate", "जाति प्रमाण पत्र", "ਜਾਤੀ ਸਰਟੀਫਿਕੇਟ", "ਜਾਤ ਸਰਟੀਫਿਕੇਟ",
+        "জাতিগত শংসাপত্র", "சாதி சான்றிதழ்", "కుల ధృవీకరణ పత్రం", "ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ", "જ્ઞાતિ પ્રમાણપત્ર", "ജാതി സർട്ടിഫിക്കറ്റ്", "ଜାତି ପ୍ରମାଣପତ୍ର", "ذات کا سرٹیفکیٹ"
+    ],
+    "income_cert": [
+        "income certificate", "आय प्रमाण पत्र", "ਆਮਦਨ ਸਰਟੀਫਿਕੇਟ", "ਇਨਕਮ ਸਰਟੀਫਿਕੇਟ",
+        "আয় সনদ", "வருமான சான்றிதழ்", "ఆదాయ ధృవీకరణ పత్రం", "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ", "આવકનો દાખલો", "വരുമാന സർട്ടിഫിക്കറ്റ്", "ଆୟ ପ୍ରମାଣପତ୍ର", "آمدنی سرٹیفکیٹ"
+    ],
+    "domicile_cert": [
+        "domicile certificate", "residence certificate", "prc", "निवास प्रमाण पत्र", "मूल निवास", "ਰਿਹਾਇਸ਼ੀ ਸਰਟੀਫਿਕੇਟ",
+        "আবাসিক সনদ", "இருப்பிட சான்றிதழ்", "నివాస ధృవీకరణ పత్రం", "ವಾಸಸ್ಥಳ ಪ್ರಮಾಣಪತ್ರ", "રહેઠાણનો પુરાવો", "താമസ സർട്ടിഫിക്കറ്റ്", "ବାସସ୍ଥାନ ପ୍ରମାଣପତ୍ର", "ڈومیسائل سرٹیفکیٹ"
+    ],
+    "scholarship": ["scholarship", "nsp", "national scholarship", "छात्रवृत्ति", "ਵਜ਼ੀਫਾ", "বৃত্তি", "கல்வி உதவித்தொகை", "స్కాలర్‌షిప్", "ವಿದ್ಯಾರ್ಥಿವೇತನ", "શિષ્યવૃત્તિ", "സ്കോളർഷിപ്പ്"],
+    "udyam": ["udyam", "msme registration", "उद्यम पंजीकरण", "ਉਦਯਮ"],
+    "gst": ["gst", "gstin", "goods and services tax registration", "जीएसटी"],
+    "fssai": ["fssai", "food licence", "food license", "foscos", "खाद्य लाइसेंस", "ਫੂਡ ਲਾਇਸੈਂਸ"],
+    "fir": ["fir", "police complaint", "lost report", "शिकायत", "ਐਫਆਈਆਰ", "এফআইআর", "காவல்துறை புகார்", "పోలీస్ ఫిర్యాదు", "ಪೊಲೀಸ್ ದೂರು", "પોલીસ ફરિયાદ", "പോലീസ് പരാതി", "ପୋଲିସ ଅଭିଯୋଗ", "پولیس رپورٹ"],
     "property_reg": [
         "property registration", "land registration", "land registry", "property registry",
         "registry", "sale deed", "sale deed registration", "plot registration", "flat registration",
         "deed registration", "sub registrar", "sub-registrar", "sro", "ngdrs", "bhu panjikaran",
         "bhumi panjikaran", "bhumi registration", "zameen registry", "jamin registry",
-        "रजिस्ट्री", "जमीन रजिस्ट्री", "भूमि पंजीकरण", "प्लॉट रजिस्ट्री", "ਰਜਿਸਟਰੀ", "ਜ਼ਮੀਨ ਦੀ ਰਜਿਸਟਰੀ"
+        "रजिस्ट्री", "जमीन रजिस्ट्री", "भूमि पंजीकरण", "प्लॉट रजिस्ट्री", "ਰਜਿਸਟਰੀ", "ਜ਼ਮੀਨ ਦੀ ਰਜਿਸਟਰੀ",
+        "জমির রেজিস্ট্রি", "பத்திரப் பதிவு", "రిజిస్ట్రేషన్", "ಆಸ್ತಿ ನೋಂದಣಿ", "જમીન દસ્તાવેજ", "ആധാരം രജിസ്ട്രേഷൻ", "ଜମି ପଞ୍ଜୀକରଣ", "زمین رجسٹری"
     ],
     "land_record": [
         "land record", "land records", "jamabandi", "khata", "khasra", "khatauni", "khatoni",
         "ror", "record of rights", "bhulekh", "bhu-naksha", "bhunaksha", "cadastral map",
-        "land map", "bhu naksha", "fard", "भूलेख", "जमाबंदी", "खसरा", "खतौनी", "ਫਰਦ", "ਜਮ੍ਹਾਂਬੰਦੀ", "ਜ਼ਮੀਨ ਦਾ ਰਿਕਾਰਡ"
+        "land map", "bhu naksha", "fard", "भूलेख", "जमाबंदी", "खसरा", "खतौनी", "ਫਰਦ", "ਜਮ੍ਹਾਂਬੰਦੀ", "ਜ਼ਮੀਨ ਦਾ ਰਿਕਾਰਡ",
+        "খতিয়ান", "பட்டா சிட்டா", "పట్టాదారు పాస్‌బుక్", "ಪಹಣಿ", "જમીનના ૭/૧૨", "ഭൂനികുതി", "ଜମି ପଟ୍ଟା"
     ],
     "land_mutation": [
         "land mutation", "property mutation", "mutation", "mutation of land", "namantaran",
-        "dakhil kharij", "dakhil-kharij", "नामान्तरण", "दाखिल खारिज", "म्यूटेशन"
+        "dakhil kharij", "dakhil-kharij", "नामान्तरण", "दाखिल खारिज", "म्यूटेशन", "ਇੰਤਕਾਲ", "নামপত্তন", "ವ್ಯತ್ಯಾಸ"
     ],
     "encumbrance": [
         "encumbrance certificate", "encumbrance cert", "ec certificate", "non encumbrance",
-        "भारमुक्त प्रमाण पत्र"
+        "भारमुक्त प्रमाण पत्र", "ਈਸੀ ਸਰਟੀਫਿਕੇਟ", "வில்லங்கச் சான்றிதழ்", "ఈసీ సర్టిఫికేట్"
     ],
     "property_tax": [
-        "property tax", "house tax", "municipal property tax", "गृह कर", "संपत्ति कर"
+        "property tax", "house tax", "municipal property tax", "गृह कर", "संपत्ति कर", "ਹਾਊਸ ਟੈਕਸ", "বাড়ি কর", "சொத்து வரி", "ఆస్తి పన్ను", "ಆಸ್ತಿ ತೆರಿಗೆ", "મિલકત વેરો"
     ],
     "building_plan": [
         "building plan", "building plan approval", "naksha pass", "house map approval",
-        "भवन निर्माण अनुमति"
+        "भवन निर्माण अनुमति", "ਨਕਸ਼ਾ ਪਾਸ"
     ],
     "electricity": [
         "electricity connection", "electricity bill", "power connection", "bijli connection",
-        "बिजली कनेक्शन", "बिजली बिल"
+        "बिजली कनेक्शन", "बिजली बिल", "ਬਿਜਲੀ ਕੁਨੈਕਸ਼ਨ", "ਬਿਜਲੀ ਬਿੱਲ", "বিদ্যুৎ বিল", "மின் இணைப்பு", "విద్యుత్ కనెక్షన్", "ವಿದ್ಯುತ್ ಸಂಪರ್ಕ", "વીજળી બિલ", "വൈദ്യുതി കണക്ഷൻ", "ବିଜୁଳି ବିଲ", "بجلی کا بل"
     ],
     "water": [
         "water connection", "water bill", "jal connection", "paani connection",
-        "पानी कनेक्शन", "जल कनेक्शन"
+        "पानी कनेक्शन", "जल कनेक्शन", "ਪਾਣੀ ਕੁਨੈਕਸ਼ਨ", "ਪਾਣੀ ਦਾ ਬਿੱਲ", "পানির সংযোগ", "குடிநீர் இணைப்பு", "కుళాయి కనెక్షన్", "ನೀರಿನ ಸಂಪರ್ಕ", "પાણીનું કનેક્શન", "കുടിവെള്ള കണക്ഷൻ", "ଜଳ ସଂଯୋଗ", "پانی کا کنکشن"
     ],
     "lpg": [
         "ujjwala", "pm ujjwala", "lpg connection", "gas connection", "cooking gas",
-        "उज्ज्वला", "गैस कनेक्शन"
+        "उज्ज्वला", "गैस कनेक्शन", "ਗੈਸ ਕੁਨੈਕਸ਼ਨ", "গ্যাস সিলিন্ডার", "எரிவாயு இணைப்பு", "గ్యాస్ కనెక్షన్", "ಗ್ಯಾಸ್ ಸಂಪರ್ಕ", "ગેસ કનેક્શન", "പാചകവാതക കണക്ഷൻ", "ଗ୍ୟାସ ସଂଯୋଗ", "گیس کنکشن"
     ],
     "digilocker": [
-        "digilocker", "digital locker", "digi locker", "डीजीलॉकर"
+        "digilocker", "digital locker", "digi locker", "डीजीलॉकर", "ਡਿਜੀਲਾਕਰ"
     ],
     "pmay": [
         "pmay", "pm awas", "pradhan mantri awas", "housing scheme", "pmay urban",
-        "pmay gramin", "आवास योजना", "पीएम आवास"
+        "pmay gramin", "आवास योजना", "पीएम आवास", "ਆਵਾਸ ਯੋਜਨਾ", "আবাস যোজনা", "பிரதம மந்திரி ஆவாஸ்", "ఆవాస్ యోజన", "ಆವಾಸ್ ಯೋಜನೆ", "આવાસ યોજના"
     ],
     "kcc": [
-        "kisan credit card", "kcc", "kisan card", "किसान क्रेडिट कार्ड"
+        "kisan credit card", "kcc", "kisan card", "किसान क्रेडिट कार्ड", "ਕਿਸਾਨ ਕ੍ਰੈਡਿਟ ਕਾਰਡ", "கிசான் கிரெடிட் கார்டு", "కిసాన్ క్రెడిట్ కార్డు", "ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್", "કિસાન ક્રેડિટ કાર્ડ"
     ],
     "fasal_bima": [
-        "fasal bima", "pmfby", "crop insurance", "krishi bima", "फसल बीमा"
+        "fasal bima", "pmfby", "crop insurance", "krishi bima", "फसल बीमा", "ਫਸਲ ਬੀਮਾ", "ফসল বীমা", "பயிர் காப்பீடு", "పంటల బీమా", "ಬೆಳೆ ವಿಮೆ", "પાક વીમો", "വിള ഇൻഷുറൻസ്", "ଫସଲ ବୀମା"
     ],
     "rti": [
-        "rti", "right to information", "सूचना का अधिकार", "आरटीआई"
+        "rti", "right to information", "सूचना का अधिकार", "ਸੂਚਨਾ ਦਾ ਅਧਿਕਾਰ", "তথ্য জানার অধিকার", "தகவல் அறியும் உரிமை"
     ],
     "tan": [
         "tan application", "tan card", "tax deduction account number", "टैन"
     ],
     "itr": [
-        "income tax return", "itr filing", "tax return", "आयकर रिटर्न"
+        "income tax return", "itr filing", "tax return", "आयकर रिटर्न", "ਇਨਕਮ ਟੈਕਸ ਰਿਟਰਨ"
     ],
     "police_verification": [
         "police clearance", "pcc", "character certificate", "police verification",
-        "tenant verification", "चरित्र प्रमाण पत्र"
+        "tenant verification", "चरित्र प्रमाण पत्र", "ਚਰਿੱਤਰ ਸਰਟੀਫਿਕੇਟ"
     ],
     "skill_india": [
-        "skill india", "pmkvy", "vocational training", "kaushal vikas", "कौशल विकास"
+        "skill india", "pmkvy", "vocational training", "kaushal vikas", "कौशल विकास", "ਹੁਨਰ ਵਿਕਾਸ"
     ],
     "employment_exchange": [
-        "employment exchange", "national career service", "रोजगार मेला", "रोजगार कार्यालय"
+        "employment exchange", "national career service", "रोजगार मेला", "रोजगार कार्यालय", "ਰੋਜ਼ਗਾਰ ਦਫ਼ਤਰ"
     ],
     "e_challan": [
-        "echallan", "e-challan", "traffic challan", "challan payment", "चालान"
+        "echallan", "e-challan", "traffic challan", "challan payment", "चालान", "ਚਲਾਨ", "இ-சலான்"
     ],
     "abha": [
-        "abha card", "abha health id", "health id", "आयुष्मान भारत हेल्थ अकाउंट", "आभा"
+        "abha card", "abha health id", "health id", "आयुष्मान भारत हेल्थ अकाउंट", "आभा", "ਆਭਾ ਕਾਰਡ"
     ],
-    "cpgrams": ["cpgrams", "pgportal", "public grievance", "grievance portal", "central grievance", "शिकायत"],
-    "consumer_forum": ["consumer court", "consumer forum", "consumer complaint", "edaakhil", "e-daakhil", "consumer helpline"],
-    "cyber_crime": ["cyber crime", "cyber fraud", "online fraud", "1930", "cyber helpline", "cyber police", "cyber complaint"],
-    "legal_aid": ["legal aid", "nalsa", "free legal services"],
+    "cpgrams": ["cpgrams", "pgportal", "public grievance", "grievance portal", "central grievance", "शिकायत", "ਸ਼ਿਕਾਇਤ", "பொதுக் குறைதீர்ப்பு"],
+    "consumer_forum": ["consumer court", "consumer forum", "consumer complaint", "edaakhil", "e-daakhil", "consumer helpline", "उपभोक्ता फोरम", "ਗ੍ਰਾਹਕ ਅਦਾਲਤ"],
+    "cyber_crime": ["cyber crime", "cyber fraud", "online fraud", "1930", "cyber helpline", "cyber police", "cyber complaint", "साइबर अपराध", "ਸਾਈਬਰ ਕ੍ਰਾਈਮ"],
+    "legal_aid": ["legal aid", "nalsa", "free legal services", "मुफ्त कानूनी सहायता", "ਕਾਨੂੰਨੀ ਸਹਾਇਤਾ"],
 }
 
 
@@ -321,25 +503,97 @@ def is_unsupported_query(text: str) -> bool:
     return False
 
 
-def is_generic_ambiguous(text: str, context_service: Optional[str] = None) -> Tuple[bool, Optional[str]]:
+AMBIGUOUS_CLARIFICATIONS = {
+    "certificate": {
+        "English": "Which government certificate do you need (for example: Birth, Death, Caste, Income, or Domicile Certificate), and for which State or Union Territory?",
+        "Hindi": "आपको कौन सा सरकारी प्रमाण पत्र चाहिए (उदाहरण के लिए: जन्म, मृत्यु, जाति, आय, या निवास प्रमाण पत्र), और किस राज्य या केंद्र शासित प्रदेश के लिए?",
+        "Punjabi": "ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਸਰਕਾਰੀ ਸਰਟੀਫਿਕੇਟ ਚਾਹੀਦਾ ਹੈ (ਉਦਾਹਰਣ ਵਜੋਂ: ਜਨਮ, ਮੌਤ, ਜਾਤੀ, ਆਮਦਨ, ਜਾਂ ਰਿਹਾਇਸ਼ੀ ਸਰਟੀਫਿਕੇਟ), ਅਤੇ ਕਿਸ ਰਾਜ ਲਈ?",
+        "Bengali": "আপনার কোন সরকারি শংসাপত্রটি প্রয়োজন (যেমন: জন্ম, মৃত্যু, জাতিগত, আয়, বা আবাসিক শংসাপত্র), এবং কোন রাজ্যের জন্য?",
+        "Marathi": "तुम्हाला कोणते सरकारी प्रमाणपत्र हवे आहे (उदा. जन्म, मृत्यू, जात, उत्पन्न किंवा अधिवास प्रमाणपत्र), आणि कोणत्या राज्यासाठी?",
+        "Gujarati": "તમારે કયું સરકારી પ્રમાણપત્ર જોઈએ છે (દા.ત. જન્મ, મૃત્યુ, જાતિ, આવક, અથવા રહેઠાણ પ્રમાણપત્ર), અને કયા રાજ્ય માટે?",
+        "Tamil": "உங்களுக்கு எந்த அரசு சான்றிதழ் தேவை (எடுத்துக்காட்டாக: பிறப்பு, இறப்பு, சாதி, வருமானம், அல்லது இருப்பிட சான்றிதழ்), மற்றும் எந்த மாநிலத்திற்கு?",
+        "Telugu": "మీకు ఏ ప్రభుత్వ ధృవీకరణ పత్రం కావాలి (ఉదాహరణకు: జనన, మరణ, కుల, ఆదాయ, లేదా నివాస ధృవీకరణ పత్రం), మరియు ఏ రాష్ట్రం కోసం?",
+        "Kannada": "ನಿಮಗೆ ಯಾವ ಸರ್ಕಾರಿ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು (ಉದಾಹರಣೆಗೆ: ಜನನ, ಮರಣ, ಜಾತಿ, ಆದಾಯ, ಅಥವಾ ವಾಸಸ್ಥಳ ಪ್ರಮಾಣಪತ್ರ), ಮತ್ತು ಯಾವ ರಾಜ್ಯಕ್ಕಾಗಿ?",
+        "Malayalam": "നിങ്ങൾക്ക് ഏത് സർക്കാർ സർട്ടിഫിക്കറ്റാണ് ആവശ്യം (ഉദാഹരണത്തിന്: ജനന, മരണ, ജാതി, വരുമാന, അല്ലെങ്കിൽ താമസ സർട്ടിഫിക്കറ്റ്), ഏത് സംസ്ഥാനത്തേക്ക്?",
+        "Urdu": "آپ کو کون سا سرکاری سرٹیفکیٹ چاہیے (مثال کے طور پر: پیدائش، موت، ذات، آمدنی، یا ڈومیسائل سرٹیفکیٹ)، اور کس ریاست کے لیے؟",
+        "Odia": "ଆପଣଙ୍କୁ କେଉଁ ସରକାରୀ ପ୍ରମାଣପତ୍ର ଆବଶ୍ୟକ (ଯଥା: ଜନ୍ମ, ମୃତ୍ୟୁ, ଜାତି, ଆୟ, ବା ବାସସ୍ଥାନ ପ୍ରମାଣପତ୍ର), ଏବଂ କେଉଁ ରାଜ୍ୟ ପାଇଁ?"
+    },
+    "card": {
+        "English": "Which card would you like to update (for example: Aadhaar Card, PAN Card, Ration Card, or Voter ID) and what detail needs updating?",
+        "Hindi": "आप कौन सा कार्ड अपडेट करना चाहते हैं (उदाहरण के लिए: आधार कार्ड, पैन कार्ड, राशन कार्ड, या वोटर आईडी) और कौन सा विवरण बदलना है?",
+        "Punjabi": "ਤੁਸੀਂ ਕਿਹੜਾ ਕਾਰਡ ਅਪਡੇਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ (ਉਦਾਹਰਣ ਵਜੋਂ: ਆਧਾਰ ਕਾਰਡ, ਪੈਨ ਕਾਰਡ, ਰਾਸ਼ਨ ਕਾਰਡ, ਜਾਂ ਵੋਟਰ ਕਾਰਡ) ਅਤੇ ਕਿਹੜਾ ਵੇਰਵਾ ਬਦਲਣਾ ਹੈ?",
+        "Bengali": "আপনি কোন কার্ডটি আপডেট করতে চান (যেমন: আধার কার্ড, প্যান কার্ড, রেশন কার্ড, বা ভোটার কার্ড) এবং কোন তথ্য পরিবর্তন করতে হবে?",
+        "Marathi": "तुम्हाला कोणते कार्ड अपडेट करायचे आहे (उदा. आधार कार्ड, पॅन कार्ड, रेशन कार्ड, किंवा मतदार ओळखपत्र) आणि कोणता तपशील बदलायचा आहे?",
+        "Gujarati": "તમે કયું કાર્ડ અપડેટ કરવા માંગો છો (દા.ત. આધાર કાર્ડ, પાન કાર્ડ, રેશન કાર્ડ, અથવા ચૂંટણી કાર્ડ) અને કઈ વિગત બદલવી છે?",
+        "Tamil": "எந்த அட்டையைப் புதுப்பிக்க விரும்புகிறீர்கள் (எடுத்துக்காட்டாக: ஆதார், பான், ரேஷன், அல்லது வாக்காளர் அட்டை) மற்றும் என்ன விவரத்தை மாற்ற வேண்டும்?",
+        "Telugu": "మీరు ఏ కార్డును అప్‌డేట్ చేయాలనుకుంటున్నారు (ఉదాహరణకు: ఆధార్ కార్డ్, పాన్ కార్డ్, రేషన్ కార్డ్, లేదా ఓటరు ఐడి) మరియు ఏ వివరాలను మార్చాలి?",
+        "Kannada": "ನೀವು ಯಾವ ಕಾರ್ಡ್ ಅನ್ನು ನವೀಕರಿಸಲು ಬಯಸುತ್ತೀರಿ (ಉದಾಹರಣೆಗೆ: ಆಧಾರ್, ಪ್ಯಾನ್, ರೇಷನ್, ಅಥವಾ ಮತದಾರರ ಗುರುತಿನ ಚೀಟಿ) ಮತ್ತು ಯಾವ ವಿವರವನ್ನು ಬದಲಾಯಿಸಬೇಕು?",
+        "Malayalam": "ഏത് കാർഡാണ് നിങ്ങൾക്ക് പുതുക്കേണ്ടത് (ഉദാഹരണത്തിന്: ആധാർ കാർഡ്, പാൻ കാർഡ്, റേഷൻ കാർഡ്, അല്ലെങ്കിൽ വോട്ടർ ഐഡി) എന്താണ് മാറ്റം വരുത്തേണ്ടത്?",
+        "Urdu": "آپ کون سا کارڈ اپ ڈیٹ کرنا چاہتے ہیں (مثال کے طور پر: آدھار کارڈ، پین کارڈ، راشن کارڈ، یا ووٹر کارڈ) اور کون سی تفصیل تبدیل کرنی ہے؟",
+        "Odia": "ଆପଣ କେଉଁ କାର୍ଡ ଅପଡେଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି (ଯଥା: ଆଧାର କାର୍ଡ, ପାନ କାର୍ଡ, ରାସନ କାର୍ଡ, ବା ଭୋଟର କାର୍ଡ) ଏବଂ କେଉଁ ବିବରଣୀ ବଦଳାଇବା ଆବଶ୍ୟକ?"
+    },
+    "pension": {
+        "English": "Which pension scheme are you applying for (for example: National Pension System - NPS, Atal Pension Yojana - APY, Old Age Pension, or Widow/Disability Pension), and for which State?",
+        "Hindi": "आप किस पेंशन योजना के लिए आवेदन कर रहे हैं (उदाहरण के लिए: राष्ट्रीय पेंशन प्रणाली - NPS, अटल पेंशन योजना - APY, वृद्धावस्था पेंशन, या विधवा/दिव्यांग पेंशन), और किस राज्य के लिए?",
+        "Punjabi": "ਤੁਸੀਂ ਕਿਸ ਪੈਨਸ਼ਨ ਸਕੀਮ ਲਈ ਅਪਲਾਈ ਕਰ ਰਹੇ ਹੋ (ਉਦਾਹਰਣ ਵਜੋਂ: ਐਨਪੀਐਸ, ਅਟਲ ਪੈਨਸ਼ਨ ਯੋਜਨਾ - ਏਪੀਵਾਈ, ਬੁਢਾਪਾ ਪੈਨਸ਼ਨ, ਜਾਂ ਵਿਧਵਾ/ਦਿਵਿਆਂਗ ਪੈਨਸ਼ਨ), ਅਤੇ ਕਿਸ ਰਾਜ ਲਈ?",
+        "Bengali": "আপনি কোন পেনশন প্রকল্পের জন্য আবেদন করছেন (যেমন: জাতীয় পেনশন ব্যবস্থা - NPS, অটল পেনশন যোজনা - APY, বার্ধক্য ভাতা, বা বিধবা/প্রতিবন্ধী ভাতা), এবং কোন রাজ্যের জন্য?",
+        "Marathi": "तुम्ही कोणत्या पेन्शन योजनेसाठी अर्ज करत आहात (उदा. एनपीएस, अटल पेन्शन योजना - एपीवाय, वृद्धापकाळ पेन्शन, किंवा विधवा/दिव्यांग पेन्शन), आणि कोणत्या राज्यासाठी?",
+        "Gujarati": "તમે કઈ પેન્શન યોજના માટે અરજી કરી રહ્યા છો (દા.ત. એનપીએસ, અટલ પેન્શન યોજના - એપીવાય, વૃદ્ધાવસ્થા પેન્શન, અથવા વિધવા/દિવ્યાંગ પેન્શન), અને કયા રાજ્ય માટે?",
+        "Tamil": "நீங்கள் எந்த ஓய்வூதியத் திட்டத்திற்கு விண்ணப்பிக்கிறீர்கள் (எடுத்துக்காட்டாக: என்பிஎஸ், அடல் பென்ஷன் யோஜனா, முதியோர் ஓய்வூதியம், அல்லது விதவை/மாற்றுத்திறனாளி ஓய்வூதியம்)?",
+        "Telugu": "మీరు ఏ పింఛను పథకం కోసం దరఖాస్తు చేస్తున్నారు (ఉదాహరణకు: ఎన్‌పిఎస్, అటల్ పెన్షన్ యోజన, వృద్ధాప్య పింఛను, లేదా వితంతు/దివ్యాంగుల పింఛను)?",
+        "Kannada": "ನೀವು ಯಾವ ಪಿಂಚಣಿ ಯೋಜನೆಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸುತ್ತಿದ್ದೀರಿ (ಉದಾಹರಣೆಗೆ: ಎನ್‌ಪಿಎಸ್, ಅಟಲ್ ಪಿಂಚಣಿ ಯೋಜನೆ, ವೃದ್ಧಾಪ್ಯ ವೇತನ, ಅಥವಾ ವಿಧವಾ/ಅಂಗವಿಕಲ ವೇತನ)?",
+        "Malayalam": "ഏത് പെൻഷൻ പദ്ധതിക്കാണ് നിങ്ങൾ അപേക്ഷിക്കുന്നത് (ഉദാഹരണത്തിന്: എൻ‌പി‌എസ്, അടൽ പെൻഷൻ യോജന, വാർദ്ധക്യ പെൻഷൻ, അല്ലെങ്കിൽ വിധവ/ഭിന്നശേഷി പെൻഷൻ)?",
+        "Urdu": "آپ کس پنشن اسکیم کے لیے درخواست دے رہے ہیں (مثال کے طور پر: این پی ایس، اٹل پنشن یوجنا، اولڈ ایج پنشن، یا بیوہ/معذور پنشن)؟",
+        "Odia": "ଆପଣ କେଉଁ ପେନସନ ଯୋଜନା ପାଇଁ ଆବେଦନ କରୁଛନ୍ତି (ଯଥା: ଏନପିଏସ, ଅଟଳ ପେନସନ ଯୋଜନା, ବାର୍ଦ୍ଧକ୍ୟ ଭତ୍ତା, ବା ବିଧବା/ଭିନ୍ନକ୍ଷମ ଭତ୍ତା)?"
+    },
+    "service_doc": {
+        "English": "Which government service or application are you inquiring about (for example: PAN Card, Passport, Aadhaar, or Driving Licence)?",
+        "Hindi": "आप किस सरकारी सेवा या आवेदन के बारे में पूछताछ कर रहे हैं (उदाहरण के लिए: पैन कार्ड, पासपोर्ट, आधार, या ड्राइविंग लाइसेंस)?",
+        "Punjabi": "ਤੁਸੀਂ ਕਿਸ ਸਰਕਾਰੀ ਸੇਵਾ ਜਾਂ ਅਰਜ਼ੀ ਬਾਰੇ ਪੁੱਛ ਰਹੇ ਹੋ (ਉਦਾਹਰਣ ਵਜੋਂ: ਪੈਨ ਕਾਰਡ, ਪਾਸਪੋਰਟ, ਆਧਾਰ, ਜਾਂ ਡਰਾਈਵਿੰਗ ਲਾਇਸੈਂਸ)?",
+        "Bengali": "আপনি কোন সরকারি পরিষেবা বা আবেদন সম্পর্কে জানতে চাইছেন (যেমন: প্যান কার্ড, পাসপোর্ট, আধার, বা ড্রাইভিং লাইসেন্স)?",
+        "Marathi": "तुम्ही कोणत्या सरकारी सेवेबद्दल किंवा अर्जाबद्दल विचारणा करत आहात (उदा. पॅन कार्ड, पासपोर्ट, आधार, किंवा ड्रायव्हिंग लायसन्स)?",
+        "Gujarati": "તમે કઈ સરકારી સેવા અથવા અરજી વિશે પૂછપરછ કરી રહ્યા છો (દા.ત. પાન કાર્ડ, પાસપોર્ટ, આધાર, અથવા ડ્રાઇવિંગ લાયસન્સ)?",
+        "Tamil": "எந்த அரசு சேவை அல்லது விண்ணப்பத்தைப் பற்றி விசாரிக்கிறீர்கள் (எடுத்துக்காட்டாக: பான் அட்டை, பாஸ்போர்ட், ஆதார், அல்லது ஓட்டுநர் உரிமம்)?",
+        "Telugu": "మీరు ఏ ప్రభుత్వ సేవ లేదా దరఖాస్తు గురించి విచారిస్తున్నారు (ఉదాహరణకు: పాన్ కార్డ్, పాస్‌పోర్ట్, ఆధార్, లేదా డ్రైవింగ్ లైసెన్స్)?",
+        "Kannada": "ನೀವು ಯಾವ ಸರ್ಕಾರಿ ಸೇವೆ ಅಥವಾ ಅರ್ಜಿಯ ಬಗ್ಗೆ ವಿಚಾರಿಸುತ್ತಿದ್ದೀರಿ (ಉದಾಹರಣೆಗೆ: ಪ್ಯಾನ್ ಕಾರ್ಡ್, ಪಾಸ್‌ಪೋರ್ಟ್, ಆಧಾರ್, ಅಥವಾ ಚಾಲನಾ ಪರವಾನಗಿ)?",
+        "Malayalam": "ഏത് സർക്കാർ സേവനത്തെക്കുറിച്ചോ അപേക്ഷയെക്കുറിച്ചോ ആണ് നിങ്ങൾ അന്വേഷിക്കുന്നത് (ഉദാഹരണത്തിന്: പാൻ കാർഡ്, പാസ്‌പോർട്ട്, ആധാർ, അല്ലെങ്കിൽ ഡ്രൈവിംഗ് ലൈസൻസ്)?",
+        "Urdu": "آپ کس سرکاری سروس یا درخواست کے بارے میں دریافت کر رہے ہیں (مثال کے طور پر: پین کارڈ، پاسپورٹ، آدھار، یا ڈرائیونگ لائسنس)؟",
+        "Odia": "ଆପଣ କେଉଁ ସରକାରୀ ସେବା ବା ଆବେଦନ ବିଷୟରେ ପଚାରୁଛନ୍ତି (ଯଥା: ପାନ କାର୍ଡ, ପାସପୋର୍ଟ, ଆଧାର, ବା ଡ୍ରାଇଭିଂ ଲାଇସେନ୍ସ)?"
+    }
+}
+
+
+def is_generic_ambiguous(text: str, context_service: Optional[str] = None, language: str = "English") -> Tuple[bool, Optional[str]]:
     """
     Detect if user query lacks the specific service name or outcome,
     requiring polite clarification rather than wild guessing.
+    Returns localized clarification message in user's preferred language.
     """
     q = text.lower().strip()
-    clean_q = re.sub(r"[^\w\s\u0900-\u0D7F]", "", q)
+    clean_q = re.sub(r"[^\w\s\u0900-\u0D7F\u0600-\u06FF]", "", q)
+    lang = language if language in AMBIGUOUS_CLARIFICATIONS["certificate"] else "English"
 
     # 1. Ambiguous certificate (generic)
-    if clean_q in ["i need a certificate how do i apply", "how do i apply for a certificate", "i need a certificate"]:
-        return True, "Which government certificate do you need (for example: Birth, Death, Caste, Income, or Domicile Certificate), and for which State or Union Territory?"
+    cert_generic_phrases = [
+        "i need a certificate how do i apply", "how do i apply for a certificate", "i need a certificate",
+        "certificate chahiye", "certificate kaise banaye", "certificate kaise banega", "certificate banwana hai"
+    ]
+    if clean_q in cert_generic_phrases or (clean_q.endswith("certificate") and len(clean_q.split()) <= 4 and not any(w in clean_q for w in ["birth", "death", "caste", "income", "domicile", "marriage", "disability", "encumbrance"])):
+        msg = AMBIGUOUS_CLARIFICATIONS["certificate"].get(lang, AMBIGUOUS_CLARIFICATIONS["certificate"]["English"])
+        return True, msg
 
     # 2. Ambiguous certificate purpose (Test 5)
     if ("dont know whether" in clean_q or "don't know whether" in q or "which certificate" in clean_q) and any(w in clean_q for w in ["income", "domicile", "caste"]):
         return True, "What specific purpose do you need the certificate for (such as college admission/scholarship, government job reservation, or state residence proof)? Each certificate serves a different legal purpose."
 
     # 3. Ambiguous card update
-    if clean_q in ["how do i update my card", "i want to update my card", "update my card"]:
-        return True, "Which card would you like to update (for example: Aadhaar Card, PAN Card, Ration Card, or Voter ID) and what detail needs updating?"
+    card_generic_phrases = [
+        "how do i update my card", "i want to update my card", "update my card",
+        "card update", "card update karna hai", "card me update", "card me correction"
+    ]
+    if clean_q in card_generic_phrases:
+        msg = AMBIGUOUS_CLARIFICATIONS["card"].get(lang, AMBIGUOUS_CLARIFICATIONS["card"]["English"])
+        return True, msg
 
     # 4. Ambiguous details update (Test 11)
     if any(p in clean_q for p in ["update my details", "change my details", "update details", "correct my details", "how do i update my details"]):
@@ -355,15 +609,17 @@ def is_generic_ambiguous(text: str, context_service: Optional[str] = None) -> Tu
 
     # 7. Ambiguous pension (Test 16 & New Test 21)
     if "pension" in clean_q and any(p in clean_q for p in ["apply for a pension", "apply for pension", "how to apply for a pension", "how do i apply for a pension", "pension application", "apply pension", "i want to apply for a pension", "how do i apply"]):
-        return True, "Which pension scheme are you applying for (for example: National Pension System - NPS, Atal Pension Yojana - APY, Old Age Pension, or Widow/Disability Pension), and for which State?"
+        msg = AMBIGUOUS_CLARIFICATIONS["pension"].get(lang, AMBIGUOUS_CLARIFICATIONS["pension"]["English"])
+        return True, msg
 
     # 8. Missing service documents without prior context (Test 17)
-    if clean_q in ["what documents are required", "what are the documents required", "what documents do i need", "which documents are required"]:
+    if clean_q in ["what documents are required", "what are the documents required", "what documents do i need", "which documents are required", "kya documents chahiye", "kaun se documents chahiye"]:
         if not context_service:
-            return True, "Which government service or application are you inquiring about (for example: PAN Card, Passport, Aadhaar, or Driving Licence)?"
+            msg = AMBIGUOUS_CLARIFICATIONS["service_doc"].get(lang, AMBIGUOUS_CLARIFICATIONS["service_doc"]["English"])
+            return True, msg
 
     # 8b. Ambiguous fee inquiry without prior context (Test 18)
-    if clean_q in ["what about the fee", "what is the fee", "how much is the fee", "what are the charges", "fee kitni hai"]:
+    if clean_q in ["what about the fee", "what is the fee", "how much is the fee", "what are the charges", "fee kitni hai", "fees kitni hai"]:
         if not context_service:
             return True, "Which government service or application are you inquiring about the fee for (for example: Passport, PAN Card, Driving Licence, or Aadhaar Update)?"
 
@@ -373,7 +629,7 @@ def is_generic_ambiguous(text: str, context_service: Optional[str] = None) -> Tu
             return True, "Which government service or application would you like to process online (for example: Passport Seva, Driving Licence, PAN Card, or Voter ID)?"
 
     # 9. Generic address change without naming document
-    if any(p in clean_q for p in ["change my address", "update my address", "address change", "change address", "update address"]):
+    if any(p in clean_q for p in ["change my address", "update my address", "address change", "change address", "update address", "address badalna"]):
         has_service_anchor = any(
             any(syn in clean_q for syn in syn_list)
             for syn_list in CORE_SERVICE_SYNONYMS.values()
@@ -570,30 +826,25 @@ def is_aspect_only_follow_up(query: str, detected_info: List[str]) -> Optional[s
     Check if query is asking strictly for a specific aspect (e.g. 'fees', 'cost',
     'how much', 'documents', 'what are the documents') without asking for full steps.
     """
-    q_clean = re.sub(r"[^\w\s\u0900-\u0D7F]", "", query.lower()).strip()
+    q_clean = re.sub(r"[^\w\s\u0900-\u0D7F\u0600-\u06FF]", "", query.lower()).strip()
     words = q_clean.split()
     if len(words) > 8:
         return None
 
-    if "fees" in detected_info:
-        fee_words = ["fee", "fees", "cost", "charges", "charge", "price", "how much", "rate", "payment", "ਫੀਸ", "ਖਰਚਾ", "फीस", "खर्चा", "शुल्क"]
-        if any(w in q_clean for w in fee_words) and not any(w in q_clean for w in ["apply", "procedure", "steps", "how to"]):
-            return "fees"
+    procedural = [
+        "apply", "procedure", "steps", "how to", "process", "where",
+        "ਕਿਵੇਂ", "ਪ੍ਰਕਿਰਿਆ", "ਤਰੀਕਾ", "आवेदन", "प्रक्रिया", "तरीका", "আবেদন",
+        "পদ্ধতি", "अर्ज", "અરજી", "விண்ணப்பம்", "దరఖాస్తు", "ಅರ್ಜಿ", "അപേക്ഷ", "درخواست"
+    ]
+    if any(w in q_clean for w in procedural):
+        return None
 
-    if "documents" in detected_info:
-        doc_words = ["document", "documents", "docs", "proof", "proofs", "paperwork", "ਦਸਤਾਵੇਜ਼", "ਕਾਗਜ਼ਾਤ", "ਕਾਗਜ਼", "ਸਬੂਤ", "दस्तावेज़", "दस्तावेज", "कागजात", "कागज़"]
-        if any(w in q_clean for w in doc_words) and not any(w in q_clean for w in ["apply", "procedure", "steps", "how to"]):
-            return "documents"
-
-    if "processing_time" in detected_info:
-        time_words = ["time", "processing time", "duration", "how long", "timeline", "days", "ਕਿੰਨਾ ਸਮਾਂ", "ਕਿੰਨੇ ਦਿਨ", "ਸਮਾਂ", "कितना समय"]
-        if any(w in q_clean for w in time_words) and not any(w in q_clean for w in ["apply", "procedure", "steps"]):
-            return "processing_time"
-
-    if "eligibility" in detected_info:
-        elig_words = ["eligible", "eligibility", "who can apply", "age limit", "criteria", "ਯੋਗਤਾ", "ਸ਼ਰਤਾਂ", "पात्रता", "शर्तें"]
-        if any(w in q_clean for w in elig_words) and not any(w in q_clean for w in ["apply", "procedure", "steps"]):
-            return "eligibility"
+    for aspect in ["fees", "documents", "processing_time", "eligibility"]:
+        if aspect in detected_info:
+            return aspect
+        pats = INFO_REQUEST_PATTERNS.get(aspect, [])
+        if any(phrase_in_text(w, q_clean) for w in pats):
+            return aspect
 
     return None
 
@@ -645,31 +896,22 @@ def detect_aspect_only(query: str, detected_info: List[str]) -> Optional[str]:
     """
     if not detected_info:
         return None
-    q_clean = re.sub(r"[^\w\s\u0900-\u0D7F]", "", query.lower()).strip()
+    q_clean = re.sub(r"[^\w\s\u0900-\u0D7F\u0600-\u06FF]", "", query.lower()).strip()
     # If user explicitly asks for steps / procedure, give full structured guide
     procedural = [
         "how to apply", "how do i apply", "steps to apply", "steps", "procedure", "process", "where to apply",
         "how can i get", "apply karna", "banwana", "karna hai", "ਕਿਵੇਂ ਅਪਲਾਈ ਕਰਨਾ", "ਕਿਵੇਂ ਕਰੀਏ", "ਤਰੀਕਾ", "ਪ੍ਰਕਿਰਿਆ",
-        "कैसे करें", "प्रक्रिया", "आवेदन कैसे करें"
+        "कैसे करें", "प्रक्रिया", "आवेदन कैसे करें", "আবেদন পদ্ধতি", "अर्ज कसा करावा", "કેવી રીતે અરજી કરવી",
+        "எப்படி விண்ணப்பிப்பது", "ఎలా దరఖాస్తు చేయాలి", "ಹೇಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸುವುದು", "എങ്ങനെ അപേക്ഷിക്കാം", "درخواست کیسے دیں"
     ]
     if any(p in q_clean for p in procedural):
         return None
 
-    if "fees" in detected_info:
-        if any(w in q_clean for w in ["fee", "fees", "cost", "charge", "charges", "price", "how much", "rate", "रुपये", "फीस", "ਫੀਸ", "ਖਰਚਾ", "ਕਿੰਨੇ ਪੈਸੇ"]):
-            return "fees"
-
-    if "documents" in detected_info:
-        if any(w in q_clean for w in ["document", "documents", "docs", "proof", "proofs", "paperwork", "दस्तावेज़", "कागजात", "ਦਸਤਾਵੇਜ਼", "ਕਾਗਜ਼ਾਤ", "ਕਾਗਜ਼", "ਸਬੂਤ"]):
-            return "documents"
-
-    if "processing_time" in detected_info:
-        if any(w in q_clean for w in ["processing time", "how long", "timeline", "duration", "kitne din", "how many days", "ਕਿੰਨਾ ਸਮਾਂ", "ਕਿੰਨੇ ਦਿਨ", "ਸਮਾਂ"]):
-            return "processing_time"
-
-    if "eligibility" in detected_info:
-        if any(w in q_clean for w in ["eligible", "eligibility", "who can apply", "age limit", "criteria", "who is eligible", "पात्रता", "ਯੋਗਤਾ", "ਸ਼ਰਤਾਂ"]):
-            return "eligibility"
+    for aspect in ["fees", "documents", "processing_time", "eligibility"]:
+        if aspect in detected_info:
+            pats = INFO_REQUEST_PATTERNS.get(aspect, [])
+            if any(phrase_in_text(w, q_clean) for w in pats):
+                return aspect
 
     return None
 
@@ -2266,7 +2508,8 @@ def extract_matched_service_intent(
     query: str,
     services_catalog: List[Dict[str, Any]],
     chroma_chunks: List[Dict[str, Any]],
-    context_service: Optional[str] = None
+    context_service: Optional[str] = None,
+    language: str = "English"
 ) -> Dict[str, Any]:
     """
     Scalable multi-stage service and intent matcher:
@@ -2300,7 +2543,7 @@ def extract_matched_service_intent(
     # 2. Check ambiguous queries needing clarification (e.g. generic 'I need a certificate', 'how to change address')
     # If the user asks a completely generic open-ended question without specifying which certificate or service,
     # and did not explicitly say "for this" / "for that", clarify.
-    is_amb, clarification_msg = is_generic_ambiguous(q_lower, context_service=context_service)
+    is_amb, clarification_msg = is_generic_ambiguous(q_lower, context_service=context_service, language=language)
     if is_amb:
         return {
             "status": "clarification_needed",
@@ -2438,18 +2681,29 @@ def extract_matched_service_intent(
 
         # Specific sub-concept affinity (distinguish pension vs certificate vs card)
         if "senior_citizen" in user_entities and "senior_citizen" in svc_entities:
-            user_wants_pension = any(phrase_in_text(w, q_lower) for w in ["pension", "ਪੈਨਸ਼ਨ", "पेंशन"])
-            user_wants_cert = any(phrase_in_text(w, q_lower) for w in ["certificate", "card", "ਸਰਟੀਫਿਕੇਟ", "ਕਾਰਡ", "प्रमाण पत्र", "कार्ड"])
+            pension_words = [
+                "pension", "ਪੈਨਸ਼ਨ", "पेंशन", "পেન્શન", "ভাতা", "পেনশন", "पेन्शन",
+                "પેન્શન", "ஓய்வூதியம்", "பென்ஷன்", "పింఛను", "పింఛన్", "పెన్షన్",
+                "ವೇತನ", "ಪಿಂಚಣಿ", "പെൻഷൻ", "ପେନସନ", "ଭତ୍ତା", "پنشن"
+            ]
+            user_wants_pension = any(phrase_in_text(w, q_lower) for w in pension_words) or any(w in q_lower for w in ["pension", "ভাতা", "ವೇತನ", "ஓய்வூதியம்", "పింఛ", "پنشن", "પેન્શન"])
+            cert_words = [
+                "certificate", "card", "ਸਰਟੀਫਿਕੇਟ", "ਕਾਰਡ", "प्रमाण पत्र", "कार्ड",
+                "সার্টিফিকেট", "কার্ড", "दाखला", "પ્રમાણપત્ર", "કાર્ડ",
+                "சான்றிதழ்", "அட்டை", "ధృవీకరణ పత్రం", "కార్డు", "ಪ್ರಮಾಣಪತ್ರ", "ಕಾರ್ಡ್",
+                "സർട്ടിഫിക്കറ്റ്", "കാർഡ്", "ପ୍ରମାଣପତ୍ର", "କାର୍ଡ", "سرٹیفکیٹ", "کارڈ"
+            ]
+            user_wants_cert = any(phrase_in_text(w, q_lower) for w in cert_words)
             if user_wants_pension:
                 if "pension" in name_lower:
-                    score += 4.0
+                    score += 5.0
                 else:
-                    score -= 3.0
+                    score -= 4.0
             elif user_wants_cert:
                 if "certificate" in name_lower or "card" in name_lower or "identity" in name_lower:
-                    score += 4.0
+                    score += 5.0
                 elif "pension" in name_lower:
-                    score -= 3.0
+                    score -= 4.0
 
         if v_score >= 0.35:
             has_topical_relevance = True
