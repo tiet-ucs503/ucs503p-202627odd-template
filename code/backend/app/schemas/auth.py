@@ -1,11 +1,18 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class RegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=30)
-    email: EmailStr
-    password: str = Field(..., min_length=8)
-    full_name: str = Field(..., min_length=1)
+    email: EmailStr = Field(max_length=255)
+    password: str = Field(..., min_length=8, description="At least 8 characters; registration accepts at most 72 UTF-8 bytes")
+    full_name: str = Field(..., min_length=1, max_length=255)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("password must not exceed 72 UTF-8 bytes")
+        return value
 
 
 class LoginRequest(BaseModel):

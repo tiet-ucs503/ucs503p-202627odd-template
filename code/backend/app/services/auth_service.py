@@ -4,6 +4,7 @@ import bcrypt
 from fastapi import HTTPException, status
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.config import settings
 from app.models.user import User
@@ -15,7 +16,10 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    except ValueError:
+        return False
 
 
 def create_access_token(username: str) -> str:
@@ -47,7 +51,16 @@ def register_user(db: Session, payload: RegisterRequest) -> User:
         full_name=payload.full_name,
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        constraint = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
+        if constraint == "ix_users_username":
+            raise HTTPException(status_code=400, detail="username already taken") from exc
+        if constraint == "ix_users_email":
+            raise HTTPException(status_code=400, detail="email already taken") from exc
+        raise
     db.refresh(user)
     return user
 

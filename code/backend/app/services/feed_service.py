@@ -1,26 +1,22 @@
-from sqlalchemy.orm import Session
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.follow import Follow
 from app.models.post import Post
+from app.models.user import User
+from app.services.post_service import build_post_public_list
 
 
-def get_feed(db: Session, user_id: int, skip: int = 0, limit: int = 20) -> dict:
-    followed_tuples = (
-        db.query(Follow.followed_id)
-        .filter(Follow.follower_id == user_id)
-        .all()
-    )
-    followed_ids = [row[0] for row in followed_tuples]
-
-    if not followed_ids:
-        return {"items": [], "total": 0}
-
-    query = db.query(Post).filter(
-        Post.user_id.in_(followed_ids),
-        Post.user_id != user_id
-    )
-
+def get_feed(db: Session, user_id: int, skip: int = 0, limit: int = 20,
+             include_own: bool = False, viewer: User | None = None) -> dict:
+    followed = select(Follow.followed_id).where(Follow.follower_id == user_id)
+    predicate = Post.user_id.in_(followed)
+    if include_own:
+        predicate = or_(predicate, Post.user_id == user_id)
+    else:
+        predicate = predicate & (Post.user_id != user_id)
+    query = db.query(Post).filter(predicate)
     total = query.count()
-    items = query.order_by(Post.created_at.desc()).offset(skip).limit(limit).all()
-
-    return {"items": items, "total": total}
+    items = (query.options(joinedload(Post.user), joinedload(Post.destination))
+             .order_by(Post.created_at.desc(), Post.id.desc()).offset(skip).limit(limit).all())
+    return {"items": build_post_public_list(db, items, viewer), "total": total}

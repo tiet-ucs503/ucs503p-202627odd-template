@@ -1,22 +1,9 @@
-import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import text
 
 from app.database import SessionLocal
 from app.main import app
 
 client = TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def clear_db():
-    with SessionLocal() as db:
-        db.execute(text("TRUNCATE TABLE users, destinations, posts, follows RESTART IDENTITY CASCADE"))
-        db.commit()
-    yield
-    with SessionLocal() as db:
-        db.execute(text("TRUNCATE TABLE users, destinations, posts, follows RESTART IDENTITY CASCADE"))
-        db.commit()
 
 
 def test_full_end_to_end_user_journey():

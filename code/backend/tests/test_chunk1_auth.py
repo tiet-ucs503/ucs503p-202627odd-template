@@ -1,6 +1,5 @@
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import text
 
 from app.database import SessionLocal
 from app.main import app
@@ -8,17 +7,6 @@ from app.models.user import User
 from app.services.auth_service import hash_password
 
 client = TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def clear_users():
-    with SessionLocal() as db:
-        db.execute(text("TRUNCATE TABLE users, destinations, posts, follows RESTART IDENTITY CASCADE"))
-        db.commit()
-    yield
-    with SessionLocal() as db:
-        db.execute(text("TRUNCATE TABLE users, destinations, posts, follows RESTART IDENTITY CASCADE"))
-        db.commit()
 
 
 def test_password_hash_and_verify():

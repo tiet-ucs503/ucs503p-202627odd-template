@@ -12,3 +12,9 @@ class DestinationMinimal(BaseModel):
 class DestinationPublic(DestinationMinimal):
     latitude: float | None = None
     longitude: float | None = None
+    post_count: int = 0
+    traveler_count: int = 0
+
+
+class DestinationPopular(DestinationMinimal):
+    post_count: int
