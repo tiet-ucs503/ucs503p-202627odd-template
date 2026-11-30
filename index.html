@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TravelSphere | UCS503 Software Engineering Project</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="#" class="logo">
+        <i class="fa-solid fa-earth-americas"></i> TravelSphere
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#documentation">UML & Docs</a>
+        <a href="#team" class="nav-btn">Our Team</a>
+      </div>
+      <div class="menu-toggle" id="menuToggle">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="badge">
+        <i class="fa-solid fa-graduation-cap"></i> UCS503 Software Engineering Project
+      </div>
+      <h1>Collaborative Travel Discovery & <span>Social Platform</span></h1>
+      <p>TravelSphere is an advanced full-stack web application built to connect travelers, share destination insights, and streamline trip planning through modern architecture.</p>
+      <div class="hero-buttons">
+        <a href="https://github.com/Ayush2406/TravelSphere" target="_blank" class="btn btn-primary">
+          <i class="fa-brands fa-github"></i> View Repository
+        </a>
+        <a href="#documentation" class="btn btn-secondary">
+          <i class="fa-solid fa-folder-open"></i> Explore UML & Docs
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="floating-card card-1">
+        <div class="icon-box" style="margin:0; width:45px; height:45px; font-size:1.2rem;">
+          <i class="fa-solid fa-server"></i>
+        </div>
+        <div>
+          <h4>FastAPI Backend</h4>
+          <p>Robust REST APIs & PostgreSQL</p>
+        </div>
+      </div>
+      <div class="floating-card card-2">
+        <i class="fa-solid fa-code" style="color: var(--accent);"></i>
+        <div>
+          <h4>Modular Frontend</h4>
+          <p>Responsive UX Design</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- About Section -->
+  <section id="about" class="about-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>About The Project</h2>
+        <p>Engineered with rigorous software development life cycle (SDLC) practices</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="icon-box">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <h3>System Architecture</h3>
+          <p>Clean separation of concerns with a decoupled backend framework and an interactive UI design.</p>
+        </div>
+        <div class="about-card">
+          <div class="icon-box">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h3>Secure & Scalable</h3>
+          <p>Features robust database migrations, secure endpoint access, and structured modular workflows.</p>
+        </div>
+        <div class="about-card">
+          <div class="icon-box">
+            <i class="fa-solid fa-users-viewfinder"></i>
+          </div>
+          <h3>Collaborative Social Core</h3>
+          <p>Enables users to publish travel experiences, follow itineraries, and explore community recommendations seamlessly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Documentation & UML Section -->
+  <section id="documentation" class="prototype-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Project Documentation & UML</h2>
+        <p>Comprehensive design models and architectural blueprints created for UCS503</p>
+      </div>
+      <div style="text-align: center; max-width: 700px; margin: 0 auto; background: var(--bg-light); padding: 40px; border-radius: 20px; border: 1px solid var(--border-color);">
+        <i class="fa-solid fa-file-lines" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+        <h3 style="margin-bottom: 10px; font-size: 1.3rem;">Explore System Models & DFDs</h3>
+        <p style="color: var(--text-muted); margin-bottom: 25px;">Access architectural layouts, Data Flow Diagrams (DFDs), and comprehensive project design documentation inside the repository.</p>
+        <a href="https://github.com/Ayush2406/TravelSphere/tree/master/docs" target="_blank" class="btn btn-primary">
+          <i class="fa-solid fa-diagram-project"></i> Open Docs Folder on GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Section -->
+  <section id="team" class="team-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Project Team</h2>
+        <p>The minds behind TravelSphere (UCS503 Group)</p>
+      </div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">
+            <img src="assets/images/ayush.jpeg" alt="Ayush Gupta">
+          </div>
+          <h3>Ayush Gupta</h3>
+          <span class="roll-number">Roll No: 1024030781</span>
+          <p>Backend Architecture</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">
+            <img src="assets/images/niharika.jpeg" alt="Niharika Chawla">
+          </div>
+          <h3>Niharika Chawla</h3>
+          <span class="roll-number">Roll No: 1024030762</span>
+          <p>Frontend Architecture</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">
+            <img src="assets/images/sarwar.jpeg" alt="Sarwar Singh Dhillon">
+          </div>
+          <h3>Sarwar Singh Dhillon</h3>
+          <span class="roll-number">Roll No: 1024030862</span>
+          <p>Backend design</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-content">
+      <a href="#" class="logo footer-logo"><i class="fa-solid fa-earth-americas"></i> TravelSphere</a>
+      <p>&copy; 2026 TravelSphere. UCS503 Software Engineering Academic Project.</p>
+      <div class="social-links">
+        <a href="https://github.com/Ayush2406/TravelSphere" target="_blank"><i class="fa-brands fa-github"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript Link -->
+  <script src="script.js"></script>
+</body>
+</html>
