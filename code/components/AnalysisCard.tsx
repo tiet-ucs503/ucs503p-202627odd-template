@@ -29,10 +29,9 @@ export function AnalysisCard({
   const interactive = !!panel && pending.status === "done";
   return (
     <motion.div
-      layout
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: Math.min(index * 0.05, 0.45), ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.5, delay: Math.min(index * 0.04, 0.3), ease: [0.16, 1, 0.3, 1] }}
       whileHover={interactive ? { y: -4 } : undefined}
       className={cn(
         "card-elev overflow-hidden flex flex-col group",
@@ -50,14 +49,15 @@ export function AnalysisCard({
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-black">
         {(panel?.imageDataUrl || previewUrl) && (
-          <motion.img
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
             src={panel?.imageDataUrl || previewUrl}
             alt={pending.fileName}
-            className="w-full h-full object-cover opacity-95"
-            initial={{ scale: 1.04 }}
-            animate={{ scale: 1 }}
-            whileHover={interactive ? { scale: 1.04 } : undefined}
-            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            decoding="async"
+            className={cn(
+              "w-full h-full object-cover opacity-95 transition-transform duration-500 ease-out",
+              interactive && "group-hover:scale-[1.03]"
+            )}
           />
         )}
         {panel && panel.defects.some((d) => Array.isArray(d.bbox)) && (

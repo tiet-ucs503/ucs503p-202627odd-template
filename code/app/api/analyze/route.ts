@@ -118,17 +118,24 @@ export async function POST(req: NextRequest) {
 
         const fileSha = sha256(normalized.buffer);
 
-        // === Step 1.5: panel-gate preflight ===
-        let gateOk = true;
-        try {
-          const gateRef = modelVersion(
-            "panel-gate",
-            "google",
-            MODELS.visionPrimary(),
-            GATE_SYSTEM,
-            GATE_USER
-          );
-          const gate = await withAudit(
+        // === Step 1.5 + Detection in parallel ===
+        const gateRef = modelVersion(
+          "panel-gate",
+          "google",
+          MODELS.visionPrimary(),
+          GATE_SYSTEM,
+          GATE_USER
+        );
+        const detectRef = modelVersion(
+          "detect",
+          "google",
+          MODELS.visionPrimary(),
+          DETECT_SYSTEM,
+          DETECT_USER
+        );
+
+        const [gateRes, detRes] = await Promise.allSettled([
+          withAudit(
             {
               orgId: null,
               userId: null,
@@ -140,8 +147,25 @@ export async function POST(req: NextRequest) {
               meta: { fileName: file.name },
             },
             () => gatePanelImageWithMeta(normalized.buffer, normalized.mimeType)
-          );
+          ),
+          withAudit(
+            {
+              orgId: null,
+              userId: null,
+              action: "vision.detect",
+              targetType: "inspection",
+              targetId: inspectionId,
+              payloadHash: hashJson({ fileName: file.name, sha256: fileSha }),
+              modelVersionId: detectRef.id,
+              meta: { fileName: file.name },
+            },
+            () => detectPanelsWithMeta(normalized.buffer, normalized.mimeType)
+          ),
+        ]);
 
+        let gateOk = true;
+        if (gateRes.status === "fulfilled") {
+          const gate = gateRes.value;
           if (
             gate.data.isSolarPanel === false &&
             gate.data.confidence >= GATE_REJECT_THRESHOLD
@@ -159,43 +183,19 @@ export async function POST(req: NextRequest) {
               imageDescription: gate.data.imageDescription,
               confidence: gate.data.confidence,
             });
-            continue;
           }
-        } catch (e) {
-          // Gate is best-effort. On error, give benefit of the doubt and proceed.
-          const msg = e instanceof Error ? e.message : String(e);
+        } else {
+          const msg = gateRes.reason instanceof Error ? gateRes.reason.message : String(gateRes.reason);
           send({ type: "gate_warn", fileName: file.name, message: msg });
         }
 
         if (!gateOk) continue;
 
-        // === Detection ===
         let detected: DetectedPanel[] = [];
-        try {
-          const detectRef = modelVersion(
-            "detect",
-            "google",
-            MODELS.visionPrimary(),
-            DETECT_SYSTEM,
-            DETECT_USER
-          );
-          const detRes = await withAudit(
-            {
-              orgId: null,
-              userId: null,
-              action: "vision.detect",
-              targetType: "inspection",
-              targetId: inspectionId,
-              payloadHash: hashJson({ fileName: file.name, sha256: fileSha }),
-              modelVersionId: detectRef.id,
-              meta: { fileName: file.name },
-            },
-            () => detectPanelsWithMeta(normalized.buffer, normalized.mimeType)
-          );
-          detected = detRes.data;
-        } catch (e) {
-          // detection failure is non-fatal; we fall back to whole-image
-          const msg = e instanceof Error ? e.message : String(e);
+        if (detRes.status === "fulfilled") {
+          detected = detRes.value.data;
+        } else {
+          const msg = detRes.reason instanceof Error ? detRes.reason.message : String(detRes.reason);
           send({ type: "detect_warn", fileName: file.name, message: msg });
         }
 
@@ -256,9 +256,9 @@ export async function POST(req: NextRequest) {
 
       send({ type: "queue", total: jobs.length });
 
-      // === Phase 2: per-job vision analysis (parallel, gentle on free-tier rate-limits) ===
-      const concurrency = 2;
-      const interJobStaggerMs = 350;
+      // === Phase 2: per-job vision analysis (parallel) ===
+      const concurrency = 4;
+      const interJobStaggerMs = 100;
       let cursor = 0;
       let started = 0;
       const workers = Array.from({ length: Math.min(concurrency, jobs.length) }, async () => {
