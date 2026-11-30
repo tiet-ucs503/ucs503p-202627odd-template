@@ -35,15 +35,19 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor - global error handling
-// On 401 Unauthorized, remove the stale token so the request interceptor
-// stops attaching it and the AuthContext restore does not retry endlessly.
-// Navigation to /login is handled by ProtectedRoute (router-level), not here.
+// Response interceptor - clear stale sessions and notify AuthContext.
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error?.response?.status === 401) {
+    const requestHadToken = Boolean(
+      error?.config?.headers?.get?.('Authorization') ||
+      error?.config?.headers?.Authorization ||
+      error?.config?.headers?.authorization
+    );
+
+    if (error?.response?.status === 401 && requestHadToken) {
       localStorage.removeItem('access_token');
+      window.dispatchEvent(new Event('travelsphere:session-expired'));
     }
     return Promise.reject(error);
   }

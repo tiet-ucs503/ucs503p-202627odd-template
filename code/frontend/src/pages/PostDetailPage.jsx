@@ -5,6 +5,10 @@ import { getPost, deletePost } from '../api/posts';
 import { mediaUrl } from '../utils/mediaUrl';
 import { formatError } from '../utils/formatError';
 import Navbar from '../components/Navbar';
+import Avatar from '../components/Avatar';
+import LikeButton from '../components/LikeButton';
+import SaveButton from '../components/SaveButton';
+import CommentSection from '../components/CommentSection';
 
 /**
  * PostDetailPage - Individual travel story view.
@@ -19,9 +23,11 @@ export default function PostDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setError('');
     getPost(postId)
       .then((res) => {
         if (!cancelled) setPost(res.data);
@@ -35,18 +41,30 @@ export default function PostDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [postId]);
+  }, [postId, retryKey]);
 
   const handleDelete = async () => {
     if (!window.confirm('Are you sure you want to delete this travel story?')) return;
     setDeleting(true);
     try {
       await deletePost(postId);
-      navigate('/', { replace: true });
+      navigate('/feed', { replace: true });
     } catch (err) {
       alert(formatError(err, 'Could not delete post.'));
       setDeleting(false);
     }
+  };
+
+  const handleCommentCountChange = (change) => {
+    setPost((current) => current ? {
+      ...current,
+      comment_count: Math.max(0, (current.comment_count ?? 0) + change),
+    } : current);
+  };
+
+  const handleCommentsPostNotFound = () => {
+    setPost(null);
+    setError('This travel story has been removed.');
   };
 
   const isOwner = Boolean(user && post && post.user && user.id === post.user.id);
@@ -81,29 +99,33 @@ export default function PostDetailPage() {
         )}
 
         {/* Error */}
-        {error && (
+        {error && !loading && (
           <div className="state-card error-card">
             <h3>Story not found</h3>
             <p>{error}</p>
-            <Link to="/" className="btn-secondary-sm">
-              Return to Feed
+            <button type="button" className="btn-secondary-sm" onClick={() => { setPost(null); setLoading(true); setRetryKey((key) => key + 1); }}>
+              Retry
+            </button>
+            <Link to="/explore" className="btn-secondary-sm">
+              Back to Explore
             </Link>
           </div>
         )}
 
         {/* Post Detail Card */}
         {post && !loading && (
+          <>
           <article className="post-detail-card">
             {/* Destination badge */}
-            {post.destination_name && (
+            {post.destination?.name && (
               <div className="detail-dest-header">
-                <span className="destination-badge lg">
+                <Link to={`/destination/${post.destination.id}`} className="destination-badge lg">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                   </svg>
-                  <span>{post.destination_name}</span>
-                </span>
+                  <span>{post.destination.name}{post.destination.country ? `, ${post.destination.country}` : ''}</span>
+                </Link>
               </div>
             )}
 
@@ -112,10 +134,10 @@ export default function PostDetailPage() {
               <div className="detail-img-wrapper">
                 <img
                   src={mediaUrl(post.image_url)}
-                  alt={post.destination_name ? `Journey in ${post.destination_name}` : 'Travel story'}
+                  alt={post.destination?.name ? `Journey in ${post.destination.name}` : 'Travel story'}
                   className="detail-large-img"
                   onError={(e) => {
-                    e.currentTarget.parentElement.style.display = 'none';
+                    e.currentTarget.style.display = 'none';
                   }}
                 />
               </div>
@@ -126,15 +148,11 @@ export default function PostDetailPage() {
               {post.user ? (
                 <Link to={`/profile/${post.user.id}`} className="detail-author-link">
                   <div className="detail-author-avatar">
-                    {post.user.profile_picture_url ? (
-                      <img
-                        src={mediaUrl(post.user.profile_picture_url)}
-                        alt={post.user.username}
-                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                      />
-                    ) : (
-                      <span className="avatar-fallback">{userInitial}</span>
-                    )}
+                    <Avatar
+                      src={post.user.profile_picture_url}
+                      alt={post.user.username}
+                      initials={userInitial}
+                    />
                   </div>
                   <div className="detail-author-meta">
                     <span className="detail-author-name">
@@ -170,7 +188,32 @@ export default function PostDetailPage() {
             <div className="detail-story-content">
               <p>{post.content}</p>
             </div>
+
+            <div className="post-engagement-row post-detail-engagement">
+              <LikeButton
+                postId={post.id}
+                initialLiked={post.liked_by_me}
+                initialLikeCount={post.like_count}
+                onChange={({ liked, likeCount }) => setPost((current) => current ? {
+                  ...current,
+                  liked_by_me: liked,
+                  like_count: likeCount,
+                } : current)}
+              />
+              <SaveButton
+                postId={post.id}
+                initialSaved={post.saved_by_me}
+                onChange={({ saved }) => setPost((current) => current ? { ...current, saved_by_me: saved } : current)}
+              />
+            </div>
           </article>
+          <CommentSection
+            postId={post.id}
+            post={post}
+            onCountChange={handleCommentCountChange}
+            onPostNotFound={handleCommentsPostNotFound}
+          />
+          </>
         )}
       </main>
     </div>

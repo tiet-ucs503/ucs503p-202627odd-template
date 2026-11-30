@@ -8,7 +8,6 @@
 export const uploadImage = (file) => {
   const formData = new FormData();
   formData.append('file', file);
-  return apiClient.post('/uploads/images', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
+  // Let Axios/browser add the multipart boundary for FormData.
+  return apiClient.post('/uploads/images', formData);
 };

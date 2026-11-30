@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { formatError } from '../utils/formatError';
 
@@ -10,6 +10,7 @@ import { formatError } from '../utils/formatError';
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [form, setForm] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
@@ -28,7 +29,11 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(form);
-      navigate('/feed', { replace: true });
+      const returnTo = location.state?.from;
+      const destination = typeof returnTo === 'string' && returnTo.startsWith('/') && returnTo !== '/login'
+        ? returnTo
+        : '/feed';
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(formatError(err, 'Login failed. Please check your credentials.'));
     } finally {

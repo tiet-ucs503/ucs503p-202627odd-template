@@ -1,7 +1,8 @@
-﻿import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { createPost } from '../api/posts';
 import { uploadImage } from '../api/uploads';
+import { searchDestinations } from '../api/destinations';
 import { formatError } from '../utils/formatError';
 import Navbar from '../components/Navbar';
 
@@ -21,9 +22,95 @@ export default function CreatePostPage() {
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({ content: '', destination: '' });
+  const [destinationSuggestions, setDestinationSuggestions] = useState([]);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [suggestionsError, setSuggestionsError] = useState('');
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [selectedDestinationName, setSelectedDestinationName] = useState('');
+
+  useEffect(() => {
+    const query = destinationName.trim();
+    if (!query || query === selectedDestinationName) {
+      setDestinationSuggestions([]);
+      setSuggestionsLoading(false);
+      setSuggestionsError('');
+      return undefined;
+    }
+    let cancelled = false;
+    setSuggestionsLoading(true);
+    setSuggestionsError('');
+    const timer = setTimeout(async () => {
+      try {
+        const response = await searchDestinations(query);
+        if (!cancelled) {
+          setDestinationSuggestions(response.data ?? []);
+          setActiveSuggestion(-1);
+        }
+      } catch (err) {
+        if (!cancelled) setSuggestionsError(formatError(err, 'Destination suggestions are unavailable.'));
+      } finally {
+        if (!cancelled) setSuggestionsLoading(false);
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [destinationName, selectedDestinationName]);
+
+  const selectDestination = (destination) => {
+    setDestName(destination.name);
+    setSelectedDestinationName(destination.name);
+    setDestinationSuggestions([]);
+    setSuggestionsOpen(false);
+    setActiveSuggestion(-1);
+    setFieldErrors((current) => ({ ...current, destination: '' }));
+  };
+
+  const handleDestinationKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      setSuggestionsOpen(false);
+      setActiveSuggestion(-1);
+      return;
+    }
+    if (!suggestionsOpen || destinationSuggestions.length === 0) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveSuggestion((current) => (current + 1) % destinationSuggestions.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveSuggestion((current) => current <= 0 ? destinationSuggestions.length - 1 : current - 1);
+    } else if (event.key === 'Enter' && activeSuggestion >= 0) {
+      event.preventDefault();
+      selectDestination(destinationSuggestions[activeSuggestion]);
+    }
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0] || null;
+    if (file) {
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+      if (!allowedTypes.includes(file.type)) {
+        if (imagePreview) URL.revokeObjectURL(imagePreview);
+        setImageFile(null);
+        setImagePreview(null);
+        setError('Choose a JPEG, PNG, WebP, or GIF image.');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        if (imagePreview) URL.revokeObjectURL(imagePreview);
+        setImageFile(null);
+        setImagePreview(null);
+        setError('Images must be 5 MiB or smaller.');
+        e.target.value = '';
+        return;
+      }
+    }
+    setError('');
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
     setImageFile(file);
     if (file) {
       const previewUrl = URL.createObjectURL(file);
@@ -43,8 +130,18 @@ export default function CreatePostPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!content.trim()) {
-      setError('Please write something about your travel experience.');
+    const trimmedContent = content.trim();
+    const trimmedDestination = destinationName.trim();
+    const nextErrors = { content: '', destination: '' };
+
+    if (!trimmedContent) nextErrors.content = 'Write something about your travel experience.';
+    else if (trimmedContent.length > 2000) nextErrors.content = 'Your story must be 2,000 characters or fewer.';
+    if (!trimmedDestination) nextErrors.destination = 'Enter a destination for this story.';
+    else if (trimmedDestination.length > 255) nextErrors.destination = 'Destination must be 255 characters or fewer.';
+
+    setFieldErrors(nextErrors);
+    if (nextErrors.content || nextErrors.destination) {
+      setError('Please correct the highlighted fields.');
       return;
     }
     setError('');
@@ -69,12 +166,13 @@ export default function CreatePostPage() {
     setSubmitting(true);
     try {
       const postData = {
-        content: content.trim(),
-        destination_name: destinationName.trim() || null,
+        content: trimmedContent,
+        destination_name: trimmedDestination,
         image_url: imageUrl,
       };
-      await createPost(postData);
-      navigate('/', { replace: true });
+      const response = await createPost(postData);
+      if (response.data?.id) navigate(`/post/${response.data.id}`, { replace: true });
+      else navigate('/feed', { replace: true });
     } catch (err) {
       setError(formatError(err, 'Failed to create post. Please try again.'));
     } finally {
@@ -91,7 +189,7 @@ export default function CreatePostPage() {
       <main className="page-container narrow">
         {/* Header */}
         <div className="page-header">
-          <Link to="/" className="breadcrumb-back">
+          <Link to="/feed" className="breadcrumb-back">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="19" y1="12" x2="5" y2="12"></line>
               <polyline points="12 19 5 12 12 5"></polyline>
@@ -136,33 +234,83 @@ export default function CreatePostPage() {
                 className="form-textarea"
                 rows={5}
                 value={content}
-                onChange={(e) => setContent(e.target.value)}
+                aria-invalid={Boolean(fieldErrors.content)}
+                aria-describedby={fieldErrors.content ? 'content-error' : undefined}
+                onChange={(e) => {
+                  setContent(e.target.value);
+                  setFieldErrors((current) => ({ ...current, content: '' }));
+                  setError('');
+                }}
+                maxLength={2000}
                 placeholder="Where did you go? What was memorable? Share food tips, scenic views, or cultural highlights…"
                 required
               />
+              {fieldErrors.content && <p id="content-error" className="field-validation-error" role="alert">{fieldErrors.content}</p>}
             </div>
 
             {/* Destination Field */}
             <div className="form-group">
               <label className="form-label" htmlFor="destName">
-                Destination (City, Country, or Region)
+                Destination (City, Country, or Region) <span className="required-star">*</span>
               </label>
-              <div className="input-wrapper">
-                <span className="input-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                </span>
-                <input
-                  id="destName"
-                  type="text"
-                  className="form-input with-icon"
-                  value={destinationName}
-                  onChange={(e) => setDestName(e.target.value)}
-                  placeholder="e.g. Kyoto, Japan or Amalfi Coast, Italy"
-                />
+              <div className="destination-autocomplete">
+                <div className="input-wrapper">
+                  <span className="input-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                  </span>
+                  <input
+                    id="destName"
+                    type="text"
+                    className="form-input with-icon"
+                    value={destinationName}
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={suggestionsOpen && (suggestionsLoading || destinationSuggestions.length > 0)}
+                    aria-controls="destination-suggestion-list"
+                    aria-activedescendant={activeSuggestion >= 0 ? `destination-suggestion-${activeSuggestion}` : undefined}
+                    aria-invalid={Boolean(fieldErrors.destination)}
+                    aria-describedby={fieldErrors.destination ? 'destination-error' : undefined}
+                    onKeyDown={handleDestinationKeyDown}
+                    onFocus={() => setSuggestionsOpen(true)}
+                    onBlur={() => setSuggestionsOpen(false)}
+                    onChange={(e) => {
+                      setDestName(e.target.value);
+                      setSelectedDestinationName('');
+                      setSuggestionsOpen(true);
+                      setFieldErrors((current) => ({ ...current, destination: '' }));
+                      setError('');
+                    }}
+                    placeholder="e.g. Kyoto, Japan or Amalfi Coast, Italy"
+                    maxLength={255}
+                    required
+                  />
+                </div>
+                {suggestionsOpen && (suggestionsLoading || suggestionsError || destinationSuggestions.length > 0) && (
+                  <div className="destination-suggestion-list" id="destination-suggestion-list" role="listbox" aria-label="Destination suggestions">
+                    {suggestionsLoading && <p className="destination-suggestion-status" role="status">Searching destinations…</p>}
+                    {suggestionsError && <p className="destination-suggestion-status" role="alert">{suggestionsError}</p>}
+                    {!suggestionsLoading && !suggestionsError && destinationSuggestions.map((destination, index) => (
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={index === activeSuggestion}
+                        id={`destination-suggestion-${index}`}
+                        key={destination.id}
+                        className="destination-suggestion-option"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => selectDestination(destination)}
+                      >
+                        <span>{destination.name}</span>
+                        {destination.country && <small>{destination.country}</small>}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
+              {fieldErrors.destination && <p id="destination-error" className="field-validation-error" role="alert">{fieldErrors.destination}</p>}
             </div>
 
             {/* Image Upload Area */}
@@ -186,7 +334,7 @@ export default function CreatePostPage() {
                     </svg>
                   </div>
                   <span className="upload-main-text">Click to upload a travel photo</span>
-                  <span className="upload-sub-text">JPG, PNG, or WebP up to 10MB</span>
+                  <span className="upload-sub-text">JPEG, PNG, WebP, or GIF up to 5 MiB</span>
                 </label>
               ) : (
                 <div className="preview-container">

@@ -2,12 +2,15 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { mediaUrl } from '../utils/mediaUrl';
+import Avatar from './Avatar';
+import LikeButton from './LikeButton';
+import SaveButton from './SaveButton';
 
 /**
  * PostCard - Image-first, editorial travel story card.
  * Minimalist, typography-driven, and cinematic micro-interactions.
  */
-export default function PostCard({ post, canDelete, onDelete }) {
+export default function PostCard({ post, canDelete, onDelete, onSaveChange }) {
   const handleDelete = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -17,6 +20,9 @@ export default function PostCard({ post, canDelete, onDelete }) {
   };
 
   const userInitial = (post.user?.full_name || post.user?.username || '?')[0].toUpperCase();
+  const destination = post.destination;
+  const destinationName = destination?.name;
+  const destinationLabel = [destinationName, destination?.country].filter(Boolean).join(', ');
 
   return (
     <motion.article
@@ -32,27 +38,35 @@ export default function PostCard({ post, canDelete, onDelete }) {
           <Link to={`/post/${post.id}`} className="card-media-link" tabIndex={-1}>
             <img
               src={mediaUrl(post.image_url)}
-              alt={post.destination_name ? `Journey through ${post.destination_name}` : 'Travel story'}
+              alt={destinationName ? `Journey through ${destinationName}` : 'Travel story'}
               className="card-media-img"
               loading="lazy"
-              onError={(e) => {
-                e.currentTarget.parentElement.parentElement.style.display = 'none';
-              }}
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
             />
             <div className="card-media-vignette" />
           </Link>
 
-          {post.destination_name && (
-            <span className="card-media-tag">
-              {post.destination_name.toUpperCase()}
-            </span>
+          {destinationName && (
+            destination?.id ? (
+              <Link to={`/destination/${destination.id}`} className="card-media-tag">
+                {destinationLabel.toUpperCase()}
+              </Link>
+            ) : (
+              <span className="card-media-tag">{destinationLabel.toUpperCase()}</span>
+            )
           )}
         </div>
       ) : (
-        post.destination_name && (
+        destinationName && (
           <div className="card-text-location">
             <span className="location-pip" />
-            <span className="location-name">{post.destination_name.toUpperCase()}</span>
+            {destination?.id ? (
+              <Link to={`/destination/${destination.id}`} className="location-name">
+                {destinationLabel.toUpperCase()}
+              </Link>
+            ) : (
+              <span className="location-name">{destinationLabel.toUpperCase()}</span>
+            )}
           </div>
         )
       )}
@@ -68,15 +82,13 @@ export default function PostCard({ post, canDelete, onDelete }) {
           {post.user ? (
             <Link to={`/profile/${post.user.id}`} className="card-author">
               <div className="author-glyph">
-                {post.user.profile_picture_url ? (
-                  <img
-                    src={mediaUrl(post.user.profile_picture_url)}
-                    alt={post.user.username}
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                  />
-                ) : (
-                  <span>{userInitial}</span>
-                )}
+                <Avatar
+                  src={post.user.profile_picture_url}
+                  alt={post.user.username}
+                  initials={userInitial}
+                  imageClassName="author-avatar-image"
+                  fallbackClassName="avatar-fallback"
+                />
               </div>
               <div className="author-names">
                 <span className="author-display">{post.user.full_name || post.user.username}</span>
@@ -104,6 +116,25 @@ export default function PostCard({ post, canDelete, onDelete }) {
               </button>
             )}
           </div>
+        </div>
+
+        <div className="post-engagement-row">
+          <LikeButton
+            postId={post.id}
+            initialLiked={post.liked_by_me}
+            initialLikeCount={post.like_count}
+          />
+          <SaveButton
+            postId={post.id}
+            initialSaved={post.saved_by_me}
+            onChange={({ saved }) => onSaveChange?.(post.id, saved)}
+          />
+          <Link to={`/post/${post.id}`} className="post-comment-count" aria-label={`${post.comment_count ?? 0} comments`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4H12A8 8 0 0 1 20 11.5Z" />
+            </svg>
+            <span>{post.comment_count ?? 0} COMMENTS</span>
+          </Link>
         </div>
       </div>
     </motion.article>

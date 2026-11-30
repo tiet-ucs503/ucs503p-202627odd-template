@@ -30,8 +30,28 @@ export default function RegisterPage() {
     e.preventDefault();
     setError('');
 
-    if (!form.full_name.trim() || !form.username.trim() || !form.email.trim() || !form.password) {
+    const fullName = form.full_name.trim();
+    const username = form.username.trim();
+    const email = form.email.trim();
+    const passwordBytes = new TextEncoder().encode(form.password).length;
+
+    if (!fullName || !username || !email || !form.password) {
       setError('Please fill in all required fields.');
+      return;
+    }
+
+    if (fullName.length > 255) {
+      setError('Full name must be 255 characters or fewer.');
+      return;
+    }
+
+    if (username.length < 3 || username.length > 30) {
+      setError('Username must be between 3 and 30 characters.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Enter a valid email address.');
       return;
     }
 
@@ -40,18 +60,18 @@ export default function RegisterPage() {
       return;
     }
 
-    if (form.password.length < 6) {
-      setError('Password should be at least 6 characters long.');
+    if (passwordBytes < 8 || passwordBytes > 72) {
+      setError('Password must be between 8 and 72 UTF-8 bytes.');
       return;
     }
 
     setSubmitting(true);
     try {
       await register({
-        username: form.username.trim(),
-        email: form.email.trim(),
+        username,
+        email,
         password: form.password,
-        full_name: form.full_name.trim(),
+        full_name: fullName,
       });
       // Redirect to /login after successful registration (no auto-login)
       navigate('/login', { replace: true, state: { registered: true } });
@@ -118,6 +138,7 @@ export default function RegisterPage() {
                 value={form.full_name}
                 onChange={handleChange}
                 autoComplete="name"
+                maxLength={255}
                 required
               />
             </div>
@@ -139,6 +160,8 @@ export default function RegisterPage() {
                   value={form.username}
                   onChange={handleChange}
                   autoComplete="username"
+                  minLength={3}
+                  maxLength={30}
                   required
                 />
               </div>
@@ -187,7 +210,7 @@ export default function RegisterPage() {
                   name="password"
                   type="password"
                   className="form-input with-icon"
-                  placeholder="At least 6 characters"
+                  placeholder="8–72 UTF-8 bytes"
                   value={form.password}
                   onChange={handleChange}
                   autoComplete="new-password"

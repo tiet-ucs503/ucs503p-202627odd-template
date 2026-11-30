@@ -1,5 +1,6 @@
 ﻿import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import * as authApi from '../api/auth';
+import { useNavigate } from 'react-router-dom';
 
 /**
  * AuthContext.jsx - Global authentication state for TravelSphere.
@@ -18,8 +19,20 @@ const AuthContext = createContext(null);
 const TOKEN_KEY = 'access_token';
 
 export function AuthProvider({ children }) {
+  const navigate = useNavigate();
   const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true); // true until initial restore completes
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+      setLoading(false);
+      navigate('/login', { replace: true });
+    };
+
+    window.addEventListener('travelsphere:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('travelsphere:session-expired', handleSessionExpired);
+  }, [navigate]);
 
   // On mount: if a token exists in localStorage, restore the session
   useEffect(() => {

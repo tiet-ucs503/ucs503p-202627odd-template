@@ -2,6 +2,7 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationsContext';
 
 /**
  * Navbar - Minimal editorial navigation for Travel Sphere.
@@ -9,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
  */
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { unreadCount } = useNotifications();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -26,6 +28,7 @@ export default function Navbar() {
         { label: 'FEED', path: '/feed' },
         { label: 'EXPLORE', path: '/explore' },
         { label: 'CREATE', path: '/create-post' },
+        { label: 'SAVED', path: '/saved' },
         { label: 'PROFILE', path: `/profile/${user.id}` },
       ]
     : [
@@ -71,6 +74,21 @@ export default function Navbar() {
           })}
 
           {user && (
+            <Link
+              to="/notifications"
+              className={`notification-nav-link ${pathname === '/notifications' ? 'is-active' : ''}`}
+              aria-label={`Notifications, ${unreadCount} unread`}
+              title="Notifications"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                <path d="M10 21h4" />
+              </svg>
+              {unreadCount > 0 && <span className="notification-nav-badge" aria-live="polite" aria-atomic="true">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+            </Link>
+          )}
+
+          {user && (
             <button
               onClick={handleLogout}
               className="editorial-nav-logout"
@@ -114,6 +132,17 @@ export default function Navbar() {
                   {item.label}
                 </Link>
               ))}
+              {user && (
+                <Link
+                  to="/notifications"
+                  className={`mobile-drawer-link mobile-notifications-link ${pathname === '/notifications' ? 'is-active' : ''}`}
+                  onClick={closeMenu}
+                  aria-label={`Notifications, ${unreadCount} unread`}
+                >
+                  <span>NOTIFICATIONS</span>
+                  {unreadCount > 0 && <span className="notification-nav-badge" aria-live="polite" aria-atomic="true">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+                </Link>
+              )}
               {user && (
                 <button onClick={handleLogout} className="mobile-drawer-logout">
                   LOGOUT

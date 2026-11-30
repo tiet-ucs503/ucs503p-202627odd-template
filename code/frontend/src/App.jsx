@@ -1,6 +1,6 @@
-﻿import React from 'react';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import React, { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute       from './components/ProtectedRoute';
 import LoginPage            from './pages/LoginPage';
 import RegisterPage         from './pages/RegisterPage';
@@ -10,6 +10,9 @@ import CreatePostPage       from './pages/CreatePostPage';
 import PostDetailPage       from './pages/PostDetailPage';
 import ProfilePage          from './pages/ProfilePage';
 import DestinationDetailPage from './pages/DestinationDetailPage';
+import SavedPage from './pages/SavedPage';
+import NotificationsPage from './pages/NotificationsPage';
+import { NotificationsProvider } from './context/NotificationsContext';
 import IntroCanvas from './components/intro/IntroCanvas';
 
 function IntroHome() {
@@ -24,6 +27,31 @@ function IntroHome() {
   );
 }
 
+function RouteFocusManager() {
+  const { pathname } = useLocation();
+  const { loading } = useAuth();
+
+  useEffect(() => {
+    if (loading) return undefined;
+
+    let target = null;
+    let previousTabIndex = null;
+    const frame = window.requestAnimationFrame(() => {
+      target = document.querySelector('main') || document.querySelector('h1');
+      if (!target) return;
+      previousTabIndex = target.getAttribute('tabindex');
+      if (previousTabIndex === null) target.setAttribute('tabindex', '-1');
+      target.focus();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      if (target && previousTabIndex === null) target.removeAttribute('tabindex');
+    };
+  }, [pathname, loading]);
+
+  return null;
+}
 /**
  * App.jsx - Root component with full MVP routing.
  *
@@ -46,6 +74,8 @@ function IntroHome() {
 export default function App() {
   return (
     <AuthProvider>
+      <NotificationsProvider>
+      <RouteFocusManager />
       <Routes>
         {/* ── Public ── */}
         <Route path="/"         element={<IntroHome />} />
@@ -62,11 +92,14 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/feed"        element={<FeedPage />} />
           <Route path="/create-post" element={<CreatePostPage />} />
+          <Route path="/saved"       element={<SavedPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
 
         {/* Catch-all */}
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+      </NotificationsProvider>
     </AuthProvider>
   );
 }

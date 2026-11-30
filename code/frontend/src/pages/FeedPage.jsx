@@ -2,10 +2,13 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getFeed } from '../api/feed';
+import { getSuggestedUsers } from '../api/users';
 import { deletePost } from '../api/posts';
 import { formatError } from '../utils/formatError';
 import Navbar from '../components/Navbar';
 import PostCard from '../components/PostCard';
+import Avatar from '../components/Avatar';
+import FollowButton from '../components/FollowButton';
 
 /**
  * FeedPage - Main social feed on Travel Sphere.
@@ -14,15 +17,26 @@ import PostCard from '../components/PostCard';
 export default function FeedPage() {
   const { user } = useAuth();
   const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [moreLoading, setMoreLoading] = useState(false);
+  const [moreError, setMoreError] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [suggestionsError, setSuggestionsError] = useState('');
 
   const loadFeed = async () => {
     setLoading(true);
     setError('');
+    setMoreError('');
+    setItems([]);
+    setSuggestionsError('');
     try {
       const res = await getFeed(0, 20);
       setItems(res.data.items ?? []);
+      setTotal(res.data.total ?? 0);
+      if ((res.data.total ?? 0) === 0) await loadSuggestions();
     } catch (err) {
       setError(formatError(err, 'Unable to load your travel feed. Please verify the backend is running.'));
     } finally {
@@ -34,10 +48,43 @@ export default function FeedPage() {
     loadFeed();
   }, []);
 
+  const loadSuggestions = async () => {
+    setSuggestionsLoading(true);
+    setSuggestionsError('');
+    try {
+      const res = await getSuggestedUsers(6);
+      setSuggestions(res.data ?? []);
+    } catch (err) {
+      setSuggestionsError(formatError(err, 'Could not load suggested travelers.'));
+    } finally {
+      setSuggestionsLoading(false);
+    }
+  };
+
+  const loadMore = async () => {
+    if (moreLoading || items.length >= total) return;
+    setMoreLoading(true);
+    setMoreError('');
+    try {
+      const res = await getFeed(items.length, 20);
+      const nextItems = res.data.items ?? [];
+      setItems((current) => {
+        const existingIds = new Set(current.map((post) => post.id));
+        return [...current, ...nextItems.filter((post) => !existingIds.has(post.id))];
+      });
+      setTotal(res.data.total ?? total);
+    } catch (err) {
+      setMoreError(formatError(err, 'Could not load more feed stories.'));
+    } finally {
+      setMoreLoading(false);
+    }
+  };
+
   const handleDelete = async (postId) => {
     try {
       await deletePost(postId);
       setItems((prev) => prev.filter((p) => p.id !== postId));
+      setTotal((count) => Math.max(0, count - 1));
     } catch (err) {
       alert(formatError(err, 'Failed to delete post.'));
     }
@@ -128,9 +175,7 @@ export default function FeedPage() {
               </svg>
             </div>
             <h3>Your travel feed is empty</h3>
-            <p>
-              You haven't followed any explorers yet, or they haven't posted. Check out global posts to find inspiring adventurers!
-            </p>
+            <p>Follow travelers to see their posts here. Find someone whose journeys inspire you.</p>
             <div className="empty-actions">
               <Link to="/explore" className="btn-primary-sm">
                 Discover Explorers & Posts
@@ -140,6 +185,52 @@ export default function FeedPage() {
               </Link>
             </div>
           </div>
+        )}
+
+        {!loading && !error && items.length === 0 && (
+          <section className="suggested-travelers-panel">
+            <div className="suggested-travelers-heading">
+              <span className="feed-hero-badge">START YOUR CIRCLE</span>
+              <h2>Suggested travelers</h2>
+              <p>Meet explorers whose stories can shape your next journey.</p>
+            </div>
+            {suggestionsLoading && <p className="state-empty-subtle">Finding travelers…</p>}
+            {suggestionsError && (
+              <div className="state-empty-subtle" role="alert">
+                <p>{suggestionsError}</p>
+                <button type="button" className="btn-secondary-sm" onClick={loadSuggestions}>Retry</button>
+              </div>
+            )}
+            {!suggestionsLoading && !suggestionsError && suggestions.length === 0 && (
+              <p className="state-empty-subtle">No traveler suggestions yet. Check back soon.</p>
+            )}
+            {!suggestionsLoading && !suggestionsError && suggestions.length > 0 && (
+              <div className="suggested-travelers-list">
+                {suggestions.map((traveler) => {
+                  const initial = (traveler.full_name || traveler.username || '?')[0].toUpperCase();
+                  return (
+                    <article className="suggested-traveler-row" key={traveler.id}>
+                      <Link to={`/profile/${traveler.id}`} className="suggested-traveler-profile">
+                        <Avatar src={traveler.profile_picture_url} alt={traveler.username} initials={initial} />
+                        <span>
+                          <strong>{traveler.full_name || traveler.username}</strong>
+                          <small>@{traveler.username}</small>
+                        </span>
+                      </Link>
+                      {Number.isFinite(traveler.mutual_count) && traveler.mutual_count > 0 && (
+                        <span className="suggested-mutual-count">{traveler.mutual_count} mutual {traveler.mutual_count === 1 ? 'connection' : 'connections'}</span>
+                      )}
+                      <FollowButton
+                        userId={traveler.id}
+                        isMe={traveler.is_me}
+                        initialIsFollowing={traveler.is_following}
+                      />
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         )}
 
         {/* Feed Posts */}
@@ -153,6 +244,21 @@ export default function FeedPage() {
                 onDelete={handleDelete}
               />
             ))}
+          </div>
+        )}
+
+        {!loading && !error && moreError && (
+          <div className="state-empty-subtle" role="alert">
+            <p>{moreError}</p>
+            <button type="button" className="btn-secondary-sm" onClick={loadMore} disabled={moreLoading}>Retry</button>
+          </div>
+        )}
+
+        {!loading && !error && !moreError && items.length > 0 && items.length < total && (
+          <div className="load-more-row">
+            <button type="button" className="btn-secondary-sm" onClick={loadMore} disabled={moreLoading}>
+              {moreLoading ? 'Loading…' : 'Load more stories'}
+            </button>
           </div>
         )}
       </main>

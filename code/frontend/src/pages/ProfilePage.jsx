@@ -1,14 +1,14 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getUser, updateMe, getFollowers, getFollowing } from '../api/users';
-import { followUser, unfollowUser } from '../api/follows';
+import { getUser, getUserPosts, updateMe, getFollowers, getFollowing } from '../api/users';
 import { uploadImage } from '../api/uploads';
-import { getPosts, deletePost } from '../api/posts';
-import { mediaUrl } from '../utils/mediaUrl';
+import { deletePost } from '../api/posts';
 import { formatError } from '../utils/formatError';
 import Navbar from '../components/Navbar';
 import PostCard from '../components/PostCard';
+import Avatar from '../components/Avatar';
+import FollowButton from '../components/FollowButton';
 
 /**
  * ProfilePage - Traveler profile on Travel Sphere.
@@ -24,13 +24,20 @@ export default function ProfilePage() {
 
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
+  const [socialLoading, setSocialLoading] = useState(false);
+  const [socialMoreLoading, setSocialMoreLoading] = useState(false);
+  const [socialError, setSocialError] = useState('');
+  const [socialMoreError, setSocialMoreError] = useState('');
+  const [followersHasMore, setFollowersHasMore] = useState(false);
+  const [followingHasMore, setFollowingHasMore] = useState(false);
   const [socialTab, setSocialTab] = useState(null); // 'followers' | 'following' | null
 
   const [posts, setPosts] = useState([]);
   const [postsLoading, setPostsLoading] = useState(true);
-
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [followBusy, setFollowBusy] = useState(false);
+  const [postsError, setPostsError] = useState('');
+  const [postsMoreLoading, setPostsMoreLoading] = useState(false);
+  const [postsMoreError, setPostsMoreError] = useState('');
+  const [postsTotal, setPostsTotal] = useState(0);
 
   // Edit profile state
   const [editing, setEditing] = useState(false);
@@ -42,6 +49,10 @@ export default function ProfilePage() {
   const [editSuccess, setEditSuccess] = useState('');
 
   const isOwnProfile = Boolean(me && parseInt(userId, 10) === me.id);
+
+  useEffect(() => () => {
+    if (editPreview?.startsWith('blob:')) URL.revokeObjectURL(editPreview);
+  }, [editPreview]);
 
   const loadProfile = useCallback(async () => {
     setProfileLoading(true);
@@ -62,33 +73,36 @@ export default function ProfilePage() {
   }, [userId]);
 
   const loadFollowers = useCallback(async () => {
+    setSocialLoading(true);
+    setSocialError('');
     try {
-      const res = await getFollowers(userId);
-      const list = res.data ?? [];
-      setFollowers(list);
-      if (me) setIsFollowing(list.some((f) => f.id === me.id));
-    } catch {
-      // Non-fatal
-    }
-  }, [userId, me]);
-
-  const loadFollowing = useCallback(async () => {
-    try {
-      const res = await getFollowing(userId);
-      setFollowing(res.data ?? []);
-    } catch {
-      // Non-fatal
+      const [followersRes, followingRes] = await Promise.all([
+        getFollowers(userId, { skip: 0, limit: 100 }),
+        getFollowing(userId, { skip: 0, limit: 100 }),
+      ]);
+      setFollowers(followersRes.data ?? []);
+      setFollowing(followingRes.data ?? []);
+      setFollowersHasMore((followersRes.data ?? []).length === 100);
+      setFollowingHasMore((followingRes.data ?? []).length === 100);
+    } catch (err) {
+      setSocialError(formatError(err, 'Could not load this traveler’s connections.'));
+    } finally {
+      setSocialLoading(false);
     }
   }, [userId]);
 
   const loadPosts = useCallback(async () => {
     setPostsLoading(true);
+    setPostsError('');
+    setPostsMoreError('');
+    setPosts([]);
+    setPostsTotal(0);
     try {
-      const res = await getPosts();
-      const all = res.data ?? [];
-      setPosts(all.filter((p) => p.user && p.user.id === parseInt(userId, 10)));
-    } catch {
-      // Non-fatal
+      const res = await getUserPosts(userId, { skip: 0, limit: 20 });
+      setPosts(res.data.items ?? []);
+      setPostsTotal(res.data.total ?? 0);
+    } catch (err) {
+      setPostsError(formatError(err, 'Could not load this traveler’s stories.'));
     } finally {
       setPostsLoading(false);
     }
@@ -97,44 +111,111 @@ export default function ProfilePage() {
   useEffect(() => {
     loadProfile();
     loadFollowers();
-    loadFollowing();
     loadPosts();
-  }, [loadProfile, loadFollowers, loadFollowing, loadPosts]);
+  }, [loadProfile, loadFollowers, loadPosts]);
 
-  const handleFollow = async () => {
-    setFollowBusy(true);
+  const handleProfileFollowChange = (nextFollowing) => {
+    setProfile((current) => current ? {
+      ...current,
+      is_following: nextFollowing,
+      followers_count: Math.max(0, (current.followers_count ?? 0) + (nextFollowing ? 1 : -1)),
+    } : current);
+  };
+
+  const handleListFollowChange = (targetId, nextFollowing) => {
+    const update = (list) => list.map((entry) => entry.id === targetId
+      ? { ...entry, is_following: nextFollowing }
+      : entry);
+    setFollowers(update);
+    setFollowing(update);
+  };
+
+  const loadMoreSocial = async () => {
+    if (socialMoreLoading || !socialTab) return;
+    const isFollowersTab = socialTab === 'followers';
+    const current = isFollowersTab ? followers : following;
+    const hasMore = isFollowersTab ? followersHasMore : followingHasMore;
+    if (!hasMore) return;
+    setSocialMoreLoading(true);
+    setSocialMoreError('');
     try {
-      await followUser(parseInt(userId, 10));
-      setIsFollowing(true);
-      loadFollowers();
+      const res = isFollowersTab
+        ? await getFollowers(userId, { skip: current.length, limit: 100 })
+        : await getFollowing(userId, { skip: current.length, limit: 100 });
+      const nextItems = res.data ?? [];
+      const mergeUnique = (list) => {
+        const existingIds = new Set(list.map((entry) => entry.id));
+        return [...list, ...nextItems.filter((entry) => !existingIds.has(entry.id))];
+      };
+      if (isFollowersTab) {
+        setFollowers(mergeUnique);
+        setFollowersHasMore(nextItems.length === 100);
+      } else {
+        setFollowing(mergeUnique);
+        setFollowingHasMore(nextItems.length === 100);
+      }
     } catch (err) {
-      alert(formatError(err, 'Could not follow user.'));
+      setSocialMoreError(formatError(err, 'Could not load more travelers.'));
     } finally {
-      setFollowBusy(false);
+      setSocialMoreLoading(false);
     }
   };
 
-  const handleUnfollow = async () => {
-    setFollowBusy(true);
+  const loadMorePosts = async () => {
+    if (postsMoreLoading || posts.length >= postsTotal) return;
+    setPostsMoreLoading(true);
+    setPostsMoreError('');
     try {
-      await unfollowUser(parseInt(userId, 10));
-      setIsFollowing(false);
-      loadFollowers();
+      const res = await getUserPosts(userId, { skip: posts.length, limit: 20 });
+      const nextItems = res.data.items ?? [];
+      setPosts((current) => {
+        const existingIds = new Set(current.map((post) => post.id));
+        return [...current, ...nextItems.filter((post) => !existingIds.has(post.id))];
+      });
+      setPostsTotal(res.data.total ?? postsTotal);
     } catch (err) {
-      alert(formatError(err, 'Could not unfollow user.'));
+      setPostsMoreError(formatError(err, 'Could not load more stories.'));
     } finally {
-      setFollowBusy(false);
+      setPostsMoreLoading(false);
     }
   };
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0] || null;
+    if (file) {
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+      if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        setEditError(!allowedTypes.includes(file.type)
+          ? 'Choose a JPEG, PNG, WebP, or GIF image.'
+          : 'Images must be 5 MiB or smaller.');
+        e.target.value = '';
+        return;
+      }
+    }
+    setEditError('');
     setEditFile(file);
     if (file) {
       setEditPreview(URL.createObjectURL(file));
     } else {
       setEditPreview(null);
     }
+  };
+
+  const handleRemovePhoto = () => {
+    setEditFile(null);
+    setEditPreview(null);
+    setEditForm((current) => ({ ...current, profile_picture_url: '' }));
+  };
+
+  const handleCancelEdit = () => {
+    setEditForm({
+      full_name: profile.full_name || '',
+      bio: profile.bio || '',
+      profile_picture_url: profile.profile_picture_url || '',
+    });
+    setEditFile(null);
+    setEditPreview(null);
+    setEditing(false);
   };
 
   const handleEditSave = async (e) => {
@@ -164,6 +245,8 @@ export default function ProfilePage() {
       };
       if (pictureUrl) {
         payload.profile_picture_url = pictureUrl;
+      } else if (profile.profile_picture_url) {
+        payload.profile_picture_url = null;
       }
 
       await updateMe(payload);
@@ -183,6 +266,8 @@ export default function ProfilePage() {
     try {
       await deletePost(postId);
       setPosts((prev) => prev.filter((p) => p.id !== postId));
+      setPostsTotal((count) => Math.max(0, count - 1));
+      setProfile((current) => current ? { ...current, post_count: Math.max(0, (current.post_count ?? 0) - 1) } : current);
     } catch (err) {
       alert(formatError(err, 'Failed to delete post.'));
     }
@@ -214,6 +299,7 @@ export default function ProfilePage() {
           <div className="state-card error-card">
             <h3>Profile not found</h3>
             <p>{profileError}</p>
+            <button type="button" className="btn-secondary-sm" onClick={loadProfile}>Retry</button>
             <Link to="/explore" className="btn-secondary-sm">
               Discover Explorers
             </Link>
@@ -227,16 +313,13 @@ export default function ProfilePage() {
             <section className="profile-hero-card">
               <div className="profile-hero-top">
                 <div className="profile-avatar-wrapper">
-                  {profile.profile_picture_url ? (
-                    <img
-                      src={mediaUrl(profile.profile_picture_url)}
-                      alt={profile.username}
-                      className="profile-avatar-img"
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  ) : (
-                    <div className="profile-avatar-fallback">{userInitial}</div>
-                  )}
+                  <Avatar
+                    src={profile.profile_picture_url}
+                    alt={profile.username}
+                    initials={userInitial}
+                    imageClassName="profile-avatar-img"
+                    fallbackClassName="profile-avatar-fallback"
+                  />
                 </div>
 
                 <div className="profile-info-main">
@@ -259,7 +342,8 @@ export default function ProfilePage() {
                       <button
                         className="btn-secondary-sm"
                         onClick={() => {
-                          setEditing(!editing);
+                          if (editing) handleCancelEdit();
+                          else setEditing(true);
                           setEditError('');
                           setEditSuccess('');
                         }}
@@ -271,25 +355,14 @@ export default function ProfilePage() {
                         <span>{editing ? 'Cancel Editing' : 'Edit Profile'}</span>
                       </button>
                     ) : (
-                      me && (
-                        isFollowing ? (
-                          <button
-                            onClick={handleUnfollow}
-                            disabled={followBusy}
-                            className="btn-secondary-sm"
-                          >
-                            <span>{followBusy ? 'Updating…' : 'Unfollow'}</span>
-                          </button>
-                        ) : (
-                          <button
-                            onClick={handleFollow}
-                            disabled={followBusy}
-                            className="btn-primary-sm"
-                          >
-                            <span>{followBusy ? 'Updating…' : '+ Follow'}</span>
-                          </button>
-                        )
-                      )
+                      <FollowButton
+                        userId={profile.id}
+                        isMe={profile.is_me}
+                        initialIsFollowing={profile.is_following}
+                        onChange={handleProfileFollowChange}
+                        followLabel="+ Follow"
+                        followingLabel="Unfollow"
+                      />
                     )}
                   </div>
                 </div>
@@ -309,18 +382,32 @@ export default function ProfilePage() {
                 <button
                   className={`stat-box stat-clickable ${socialTab === 'followers' ? 'active' : ''}`}
                   onClick={() => setSocialTab(socialTab === 'followers' ? null : 'followers')}
+                  aria-pressed={socialTab === 'followers'}
                 >
-                  <span className="stat-number">{followers.length}</span>
+                  <span className="stat-number">{profile.followers_count ?? 0}</span>
                   <span className="stat-label">Followers</span>
                 </button>
                 <button
                   className={`stat-box stat-clickable ${socialTab === 'following' ? 'active' : ''}`}
                   onClick={() => setSocialTab(socialTab === 'following' ? null : 'following')}
+                  aria-pressed={socialTab === 'following'}
                 >
-                  <span className="stat-number">{following.length}</span>
+                  <span className="stat-number">{profile.following_count ?? 0}</span>
                   <span className="stat-label">Following</span>
                 </button>
               </div>
+              {profile.destinations_visited?.length > 0 && (
+                <div className="profile-destinations-visited">
+                  <span className="profile-destinations-label">TRAVELED TO</span>
+                  <div className="profile-destinations-links">
+                    {profile.destinations_visited.map((destination) => (
+                      <Link key={destination.id} to={`/destination/${destination.id}`} className="destination-badge">
+                        {destination.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* Edit Profile Drawer / Form */}
@@ -364,18 +451,28 @@ export default function ProfilePage() {
                       Update Profile Photo
                     </label>
                     <div className="edit-avatar-picker">
-                      {editPreview ? (
-                        <img src={editPreview} alt="Preview" className="edit-avatar-thumb" />
-                      ) : profile.profile_picture_url ? (
-                        <img src={mediaUrl(profile.profile_picture_url)} alt="Current" className="edit-avatar-thumb" />
-                      ) : null}
+                      {(editPreview || editForm.profile_picture_url) && (
+                        <Avatar
+                          key={editPreview || editForm.profile_picture_url}
+                          src={editPreview || editForm.profile_picture_url}
+                          alt="Profile photo"
+                          initials={userInitial}
+                          imageClassName="edit-avatar-thumb"
+                          fallbackClassName="edit-avatar-thumb edit-avatar-fallback"
+                        />
+                      )}
                       <input
                         id="edit_photo"
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
                         className="form-input"
                         onChange={handleFileChange}
                       />
+                      {(editPreview || editForm.profile_picture_url) && (
+                        <button type="button" className="btn-secondary-sm" onClick={handleRemovePhoto} disabled={editSaving}>
+                          Remove photo
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -386,7 +483,7 @@ export default function ProfilePage() {
                     <button
                       type="button"
                       className="btn-secondary-sm"
-                      onClick={() => setEditing(false)}
+                      onClick={handleCancelEdit}
                       disabled={editSaving}
                     >
                       Cancel
@@ -401,7 +498,7 @@ export default function ProfilePage() {
               <div className="social-panel-card">
                 <div className="social-panel-header">
                   <h3 className="section-title">
-                    {socialTab === 'followers' ? `Followers (${followers.length})` : `Following (${following.length})`}
+                    {socialTab === 'followers' ? `Followers (${profile.followers_count ?? 0})` : `Following (${profile.following_count ?? 0})`}
                   </h3>
                   <button
                     className="btn-close-panel"
@@ -413,40 +510,61 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="social-users-list">
-                  {(socialTab === 'followers' ? followers : following).map((u) => {
+                  {socialLoading && <p className="state-empty-subtle">Loading travelers…</p>}
+                  {!socialLoading && socialError && (
+                    <div className="state-empty-subtle" role="alert">
+                      <p>{socialError}</p>
+                      <button type="button" className="btn-secondary-sm" onClick={loadFollowers}>Retry</button>
+                    </div>
+                  )}
+                  {!socialLoading && !socialError && (socialTab === 'followers' ? followers : following).map((u) => {
                     const initial = (u.full_name || u.username || '?')[0].toUpperCase();
                     return (
-                      <Link
-                        key={u.id}
-                        to={`/profile/${u.id}`}
-                        className="social-user-item"
-                        onClick={() => setSocialTab(null)}
-                      >
-                        <div className="social-user-avatar">
-                          {u.profile_picture_url ? (
-                            <img
-                              src={mediaUrl(u.profile_picture_url)}
+                      <div key={u.id} className="social-user-row">
+                        <Link
+                          to={`/profile/${u.id}`}
+                          className="social-user-item"
+                          onClick={() => setSocialTab(null)}
+                        >
+                          <div className="social-user-avatar">
+                            <Avatar
+                              src={u.profile_picture_url}
                               alt={u.username}
-                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                              initials={initial}
+                              imageClassName="social-user-avatar-img"
                             />
-                          ) : (
-                            <span className="avatar-fallback">{initial}</span>
-                          )}
-                        </div>
-                        <div className="social-user-info">
-                          <span className="social-user-name">{u.full_name || u.username}</span>
-                          <span className="social-user-handle">@{u.username}</span>
-                        </div>
-                        <span className="social-user-arrow">→</span>
-                      </Link>
+                          </div>
+                          <div className="social-user-info">
+                            <span className="social-user-name">{u.full_name || u.username}</span>
+                            <span className="social-user-handle">@{u.username}</span>
+                          </div>
+                          <span className="social-user-arrow">→</span>
+                        </Link>
+                        <FollowButton
+                          userId={u.id}
+                          isMe={u.is_me}
+                          initialIsFollowing={u.is_following}
+                          onChange={(nextFollowing) => handleListFollowChange(u.id, nextFollowing)}
+                          className="editorial-action-btn"
+                          activeClassName="editorial-action-btn active"
+                          followLabel="+ FOLLOW"
+                          followingLabel="FOLLOWING"
+                        />
+                      </div>
                     );
                   })}
 
-                  {(socialTab === 'followers' ? followers : following).length === 0 && (
+                  {!socialLoading && !socialError && (socialTab === 'followers' ? followers : following).length === 0 && (
                     <p className="state-empty-subtle">
                       No {socialTab === 'followers' ? 'followers' : 'following'} yet.
                     </p>
                   )}
+                  {!socialLoading && !socialError && (socialTab === 'followers' ? followersHasMore : followingHasMore) && (
+                    <button type="button" className="btn-secondary-sm" onClick={loadMoreSocial} disabled={socialMoreLoading}>
+                      {socialMoreLoading ? 'Loading…' : 'Load more travelers'}
+                    </button>
+                  )}
+                  {socialMoreError && <div className="state-empty-subtle" role="alert"><p>{socialMoreError}</p><button type="button" className="btn-secondary-sm" onClick={loadMoreSocial} disabled={socialMoreLoading}>Retry</button></div>}
                 </div>
               </div>
             )}
@@ -456,7 +574,7 @@ export default function ProfilePage() {
               <h2 className="section-title">
                 {isOwnProfile ? 'My Travel Stories' : `Stories by ${profile.full_name || profile.username}`}
               </h2>
-              <span className="badge-count">{posts.length}</span>
+              <span className="badge-count">{postsTotal}</span>
             </div>
 
             {postsLoading && (
@@ -471,6 +589,7 @@ export default function ProfilePage() {
             )}
 
             {!postsLoading && posts.length === 0 && (
+              !postsError &&
               <div className="state-card empty-card">
                 <div className="state-icon">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -493,6 +612,13 @@ export default function ProfilePage() {
               </div>
             )}
 
+            {!postsLoading && postsError && (
+              <div className="state-card error-card" role="alert">
+                <p>{postsError}</p>
+                <button type="button" className="btn-secondary-sm" onClick={loadPosts}>Retry</button>
+              </div>
+            )}
+
             {!postsLoading && posts.length > 0 && (
               <div className="post-list">
                 {posts.map((post) => (
@@ -503,6 +629,21 @@ export default function ProfilePage() {
                     onDelete={handleDeletePost}
                   />
                 ))}
+              </div>
+            )}
+
+            {!postsLoading && posts.length > 0 && postsMoreError && (
+              <div className="state-empty-subtle" role="alert">
+                <p>{postsMoreError}</p>
+                <button type="button" className="btn-secondary-sm" onClick={loadMorePosts} disabled={postsMoreLoading}>Retry</button>
+              </div>
+            )}
+
+            {!postsLoading && !postsMoreError && posts.length < postsTotal && (
+              <div className="load-more-row">
+                <button type="button" className="btn-secondary-sm" onClick={loadMorePosts} disabled={postsMoreLoading}>
+                  {postsMoreLoading ? 'Loading…' : 'Load more stories'}
+                </button>
               </div>
             )}
           </>

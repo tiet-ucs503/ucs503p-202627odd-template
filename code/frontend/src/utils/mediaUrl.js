@@ -21,8 +21,8 @@ const API_ORIGIN = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
  */
 export function mediaUrl(path) {
   if (!path) return '';
-  // Already absolute (http:// or https://)
-  if (/^https?:\/\//i.test(path)) return path;
+  // Already absolute, including local preview URLs created by the browser.
+  if (/^(https?:\/\/|blob:|data:)/i.test(path)) return path;
   // Relative path — prepend backend origin
   return `${API_ORIGIN}${path.startsWith('/') ? '' : '/'}${path}`;
 }

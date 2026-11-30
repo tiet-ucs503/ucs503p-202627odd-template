@@ -4,9 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { getPosts, deletePost } from '../api/posts';
 import { searchUsers } from '../api/users';
-import { searchDestinations } from '../api/destinations';
-import { followUser, unfollowUser } from '../api/follows';
-import { mediaUrl } from '../utils/mediaUrl';
+import { getPopularDestinations, searchDestinations } from '../api/destinations';
+import Avatar from '../components/Avatar';
+import FollowButton from '../components/FollowButton';
 import { formatError } from '../utils/formatError';
 import Navbar from '../components/Navbar';
 import PostCard from '../components/PostCard';
@@ -28,87 +28,107 @@ export default function ExplorePage() {
   const [posts, setPosts] = useState([]);
   const [postsLoading, setPostsLoading] = useState(true);
   const [postsError, setPostsError] = useState('');
+  const [postsRetryKey, setPostsRetryKey] = useState(0);
 
   // User search state
   const [userQuery, setUserQuery] = useState('');
   const [userResults, setUserResults] = useState([]);
   const [userLoading, setUserLoading] = useState(false);
   const [userSearched, setUserSearched] = useState(false);
+  const [userError, setUserError] = useState('');
+  const [userSearchKey, setUserSearchKey] = useState(0);
 
   // Destination search state
   const [destQuery, setDestQuery] = useState('');
   const [destResults, setDestResults] = useState([]);
   const [destLoading, setDestLoading] = useState(false);
   const [destSearched, setDestSearched] = useState(false);
+  const [destError, setDestError] = useState('');
+  const [destSearchKey, setDestSearchKey] = useState(0);
 
   useEffect(() => {
     // Load initial global posts
+    setPostsLoading(true);
+    setPostsError('');
     getPosts()
       .then((res) => setPosts(res.data ?? []))
       .catch((err) => setPostsError(formatError(err, 'Could not load global posts.')))
       .finally(() => setPostsLoading(false));
 
-    // Pre-populate initial destinations for editorial showcase
-    searchDestinations('')
-      .then((res) => setDestResults(res.data ?? []))
-      .catch(() => {});
-
     // Pre-populate initial explorers for editorial showcase
     searchUsers('')
       .then((res) => setUserResults(res.data ?? []))
       .catch(() => {});
-  }, []);
+  }, [postsRetryKey]);
 
-  const handleUserSearch = async (e) => {
-    e.preventDefault();
-    if (!userQuery.trim()) return;
+  useEffect(() => {
+    let cancelled = false;
+    const query = destQuery.trim();
+    setDestLoading(true);
+    setDestError('');
+
+    const timer = setTimeout(async () => {
+      try {
+        const response = query
+          ? await searchDestinations(query)
+          : await getPopularDestinations(10);
+        if (!cancelled) {
+          setDestResults(response.data ?? []);
+          setDestSearched(Boolean(query));
+        }
+      } catch (err) {
+        if (!cancelled) setDestError(formatError(err, 'Could not load destinations.'));
+      } finally {
+        if (!cancelled) setDestLoading(false);
+      }
+    }, query ? 300 : 0);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [destQuery, destSearchKey]);
+
+  useEffect(() => {
+    if (activeCategory !== 'explorers') return undefined;
+    const query = userQuery.trim();
     setUserLoading(true);
-    setUserSearched(true);
-    try {
-      const res = await searchUsers(userQuery.trim());
-      setUserResults(res.data ?? []);
-    } catch {
-      setUserResults([]);
-    } finally {
-      setUserLoading(false);
-    }
+    setUserError('');
+    let cancelled = false;
+
+    const timer = setTimeout(async () => {
+      if (cancelled) return;
+      setUserSearched(Boolean(query));
+      try {
+        const res = await searchUsers(query);
+        if (!cancelled) setUserResults(res.data ?? []);
+      } catch (err) {
+        if (!cancelled) setUserError(formatError(err, 'Could not search travelers.'));
+      } finally {
+        if (!cancelled) setUserLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [activeCategory, userQuery, userSearchKey]);
+
+  const handleUserSearch = (e) => {
+    e.preventDefault();
+    setUserSearchKey((key) => key + 1);
   };
 
   const handleDestSearch = async (e) => {
     e.preventDefault();
-    if (!destQuery.trim()) return;
-    setDestLoading(true);
-    setDestSearched(true);
-    try {
-      const res = await searchDestinations(destQuery.trim());
-      setDestResults(res.data ?? []);
-    } catch {
-      setDestResults([]);
-    } finally {
-      setDestLoading(false);
-    }
+    setDestSearchKey((key) => key + 1);
   };
 
-  const handleFollow = async (targetUser) => {
-    try {
-      await followUser(targetUser.id);
-      setUserResults((prev) =>
-        prev.map((u) => (u.id === targetUser.id ? { ...u, _following: true } : u))
-      );
-    } catch (err) {
-      alert(formatError(err, 'Could not follow user.'));
-    }
-  };
-
-  const handleUnfollow = async (targetUser) => {
-    try {
-      await unfollowUser(targetUser.id);
-      setUserResults((prev) =>
-        prev.map((u) => (u.id === targetUser.id ? { ...u, _following: false } : u))
-      );
-    } catch (err) {
-      alert(formatError(err, 'Could not unfollow user.'));
-    }
+  const handleExploreFollowChange = (targetId, nextFollowing) => {
+    setUserResults((prev) => prev.map((entry) => entry.id === targetId
+      ? { ...entry, is_following: nextFollowing }
+      : entry));
   };
 
   const handleDeletePost = async (postId) => {
@@ -169,6 +189,7 @@ export default function ExplorePage() {
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
                   className={`category-btn ${isActive ? 'is-active' : ''}`}
+                  aria-pressed={isActive}
                 >
                   <span className="category-text">{cat.label}</span>
                   {isActive && (
@@ -233,6 +254,27 @@ export default function ExplorePage() {
                 </section>
               )}
 
+              {postsLoading && posts.length === 0 && (
+                <div className="editorial-loading-state" role="status">
+                  <span className="loading-pulse" />
+                  <p>RETRIEVING EXPEDITION CHRONICLES…</p>
+                </div>
+              )}
+
+              {postsError && (
+                <div className="editorial-empty-state" role="alert">
+                  <p>{postsError}</p>
+                  <button type="button" className="btn-secondary-sm" onClick={() => setPostsRetryKey((key) => key + 1)}>Retry stories</button>
+                </div>
+              )}
+
+              {!postsLoading && !postsError && posts.length === 0 && (
+                <div className="editorial-empty-state">
+                  <span className="empty-glyph">◌</span>
+                  <p className="empty-text">No stories recorded yet. Explore destinations and meet the travelers sharing them.</p>
+                </div>
+              )}
+
               {/* Destination Ribbon Preview */}
               {destResults.length > 0 && (
                 <section className="canvas-section">
@@ -257,12 +299,18 @@ export default function ExplorePage() {
                         <div className="dest-index-tag">DEST / 0{index + 1}</div>
                         <h3 className="dest-title">{d.name}</h3>
                         {d.country && <span className="dest-country-label">{d.country}</span>}
-                        {d.description && <p className="dest-synopsis">{d.description}</p>}
+                        {typeof d.post_count === 'number' && <span className="dest-country-label">{d.post_count} {d.post_count === 1 ? 'story' : 'stories'}</span>}
                         <span className="dest-cta">EXPLORE HUB →</span>
                       </Link>
                     ))}
                   </div>
                 </section>
+              )}
+
+              {(destLoading || destError || destResults.length === 0) && (
+                <div className="destination-inline-state" role={destError ? 'alert' : 'status'}>
+                  {destError ? <><p>{destError}</p><button type="button" className="btn-secondary-sm" onClick={() => setDestSearchKey((key) => key + 1)}>Retry destinations</button></> : destLoading ? <p>Loading popular destinations…</p> : <p>No popular destinations to show yet.</p>}
+                </div>
               )}
 
               {/* Stories Continuation */}
@@ -314,15 +362,7 @@ export default function ExplorePage() {
                         <div key={u.id} className="explorer-strip-item">
                           <Link to={`/profile/${u.id}`} className="explorer-strip-link">
                             <div className="strip-avatar">
-                              {u.profile_picture_url ? (
-                                <img
-                                  src={mediaUrl(u.profile_picture_url)}
-                                  alt={u.username}
-                                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                                />
-                              ) : (
-                                <span>{initial}</span>
-                              )}
+                              <Avatar src={u.profile_picture_url} alt={u.username} initials={initial} />
                             </div>
                             <div className="strip-info">
                               <h4 className="strip-name">{u.full_name || u.username}</h4>
@@ -330,23 +370,18 @@ export default function ExplorePage() {
                             </div>
                           </Link>
 
-                          {user && user.id !== u.id && (
+                          {!u.is_me && (
                             <div className="strip-action">
-                              {u._following ? (
-                                <button
-                                  onClick={() => handleUnfollow(u)}
-                                  className="editorial-action-btn active"
-                                >
-                                  FOLLOWING
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={() => handleFollow(u)}
-                                  className="editorial-action-btn"
-                                >
-                                  + FOLLOW
-                                </button>
-                              )}
+                              <FollowButton
+                                userId={u.id}
+                                isMe={u.is_me}
+                                initialIsFollowing={u.is_following}
+                                onChange={(nextFollowing) => handleExploreFollowChange(u.id, nextFollowing)}
+                                className="editorial-action-btn"
+                                activeClassName="editorial-action-btn active"
+                                followLabel="+ FOLLOW"
+                                followingLabel="FOLLOWING"
+                              />
                             </div>
                           )}
                         </div>
@@ -369,7 +404,7 @@ export default function ExplorePage() {
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             >
               {/* Minimal Search Line */}
-              <form onSubmit={handleDestSearch} className="editorial-search-bar">
+              <form id="destination-search-form" onSubmit={handleDestSearch} className="editorial-search-bar">
                 <span className="search-label">SEARCH DESTINATION:</span>
                 <input
                   type="text"
@@ -382,6 +417,8 @@ export default function ExplorePage() {
                   {destLoading ? 'SEEKING…' : 'DISCOVER →'}
                 </button>
               </form>
+
+              {destLoading && <div className="destination-inline-state" role="status"><p>Searching destinations…</p></div>}
 
               {/* Destinations Gallery */}
               <div className="destination-editorial-gallery">
@@ -397,9 +434,8 @@ export default function ExplorePage() {
                     </div>
 
                     <h3 className="panel-title">{d.name}</h3>
-
-                    {d.description && (
-                      <p className="panel-description">{d.description}</p>
+                    {typeof d.post_count === 'number' && (
+                      <p className="panel-description">{d.post_count} {d.post_count === 1 ? 'travel story' : 'travel stories'}</p>
                     )}
 
                     <div className="panel-footer">
@@ -409,10 +445,19 @@ export default function ExplorePage() {
                 ))}
               </div>
 
-              {destSearched && !destLoading && destResults.length === 0 && (
+              {destError && <div className="editorial-empty-state" role="alert"><p>{destError}</p><button type="submit" form="destination-search-form" className="btn-secondary-sm">Retry</button></div>}
+
+              {destSearched && !destLoading && !destError && destResults.length === 0 && (
                 <div className="editorial-empty-state">
                   <span className="empty-glyph">◌</span>
                   <p className="empty-text">No destinations documented under "{destQuery}".</p>
+                </div>
+              )}
+
+              {!destSearched && !destLoading && !destError && destResults.length === 0 && (
+                <div className="editorial-empty-state">
+                  <span className="empty-glyph">◌</span>
+                  <p className="empty-text">No destinations have been shared yet.</p>
                 </div>
               )}
             </motion.div>
@@ -436,8 +481,9 @@ export default function ExplorePage() {
               )}
 
               {postsError && (
-                <div className="editorial-empty-state">
+                <div className="editorial-empty-state" role="alert">
                   <p>{postsError}</p>
+                  <button type="button" className="btn-secondary-sm" onClick={() => setPostsRetryKey((key) => key + 1)}>Retry</button>
                 </div>
               )}
 
@@ -480,7 +526,7 @@ export default function ExplorePage() {
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             >
               {/* Minimal Search Line */}
-              <form onSubmit={handleUserSearch} className="editorial-search-bar">
+              <form id="user-search-form" onSubmit={handleUserSearch} className="editorial-search-bar">
                 <span className="search-label">SEARCH EXPLORERS:</span>
                 <input
                   type="text"
@@ -502,15 +548,7 @@ export default function ExplorePage() {
                     <div key={u.id} className="explorer-portrait-card">
                       <Link to={`/profile/${u.id}`} className="portrait-header">
                         <div className="portrait-avatar">
-                          {u.profile_picture_url ? (
-                            <img
-                              src={mediaUrl(u.profile_picture_url)}
-                              alt={u.username}
-                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                            />
-                          ) : (
-                            <span>{initial}</span>
-                          )}
+                          <Avatar src={u.profile_picture_url} alt={u.username} initials={initial} />
                         </div>
                         <div className="portrait-ident">
                           <h4 className="portrait-name">{u.full_name || u.username}</h4>
@@ -518,25 +556,18 @@ export default function ExplorePage() {
                         </div>
                       </Link>
 
-                      {u.bio && <p className="portrait-bio">{u.bio}</p>}
-
-                      {user && user.id !== u.id && (
+                      {!u.is_me && (
                         <div className="portrait-action">
-                          {u._following ? (
-                            <button
-                              onClick={() => handleUnfollow(u)}
-                              className="editorial-action-btn active"
-                            >
-                              FOLLOWING
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => handleFollow(u)}
-                              className="editorial-action-btn"
-                            >
-                              + FOLLOW
-                            </button>
-                          )}
+                          <FollowButton
+                            userId={u.id}
+                            isMe={u.is_me}
+                            initialIsFollowing={u.is_following}
+                            onChange={(nextFollowing) => handleExploreFollowChange(u.id, nextFollowing)}
+                            className="editorial-action-btn"
+                            activeClassName="editorial-action-btn active"
+                            followLabel="+ FOLLOW"
+                            followingLabel="FOLLOWING"
+                          />
                         </div>
                       )}
                     </div>
@@ -544,7 +575,9 @@ export default function ExplorePage() {
                 })}
               </div>
 
-              {userSearched && !userLoading && userResults.length === 0 && (
+              {userError && <div className="editorial-empty-state" role="alert"><p>{userError}</p><button type="submit" form="user-search-form" className="btn-secondary-sm">Retry</button></div>}
+
+              {userSearched && !userLoading && !userError && userResults.length === 0 && (
                 <div className="editorial-empty-state">
                   <span className="empty-glyph">◌</span>
                   <p className="empty-text">No explorer found matching "{userQuery}".</p>
