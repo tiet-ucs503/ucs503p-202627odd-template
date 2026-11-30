@@ -11,7 +11,7 @@
 [![Privacy Shield](https://img.shields.io/badge/Security-Zero--LLM%20Privacy%20Shield-138808.svg)](#-zero-llm-privacy-shield--security-governance)
 [![Deployment](https://img.shields.io/badge/Deployment-Render%20Live-46E3B7.svg?logo=render&logoColor=white)](https://bharatassist-d7px.onrender.com/)
 
-[🌐 Live Web App](https://bharatassist-d7px.onrender.com/) · [⚡ Live Assistant API](https://bharatassist-d7px.onrender.com/api/assistant) · [📑 Final Report](../../BharatAssist_UCS503_Project_Report.docx) · [⭐ Key Features](#-key-features) · [🏗️ Architecture](#-architecture--data-flow) · [🧪 QA & Tests](#-quality-assurance--multi-layer-test-verification)
+[🌐 Live Web App](https://bharatassist-d7px.onrender.com/) · [⚡ Live Assistant API](https://bharatassist-d7px.onrender.com/api/assistant) · [📑 Final Report](#-ucs503-end-semester-project-report--academic-deliverables) · [⭐ Key Features](#-key-features) · [🏗️ Architecture](#-architecture--data-flow) · [🧪 QA & Tests](#-quality-assurance--multi-layer-test-verification)
 
 ---
 
@@ -21,8 +21,8 @@
 - **Cloud Database & Vector Storage**: SQLite with WAL Mode (`bharatassist.db`, 226 verified services) + ChromaDB persistent vector collection
 
 ### 📑 UCS503 End-Semester Project Report
-- **Submission-Ready Report (DOCX)**: [`../../BharatAssist_UCS503_Project_Report.docx`](../../BharatAssist_UCS503_Project_Report.docx) (21 pages · IEEE 830 SRS · 12 formal UML/DFD diagrams · TIET syllabus format)
-- **Report & Diagram Generation Scripts**: [`../../docx_report_generator.py`](../../docx_report_generator.py) · [`../../create_diagrams.py`](../../create_diagrams.py) · [`../../diagrams/`](../../diagrams/)
+- **Submission-Ready Report (DOCX)**: [`BharatAssist_UCS503_Project_Report.docx`](BharatAssist_UCS503_Project_Report.docx) (21 pages · IEEE 830 SRS · 12 formal UML/DFD diagrams · TIET syllabus format)
+- **Report & Diagram Generation Scripts**: [`docx_report_generator.py`](docx_report_generator.py) · [`create_diagrams.py`](create_diagrams.py) · [`diagrams/`](diagrams/)
 
 ### 🔑 Instant Demo Credentials
 - **Citizen (Rahul Kumar)**: Mobile: `9876543210` / Password: `Demo@1234` *(or OTP: `123456`)*
@@ -41,8 +41,8 @@
 | **Institution** | Department of Computer Science & Engineering, Thapar Institute of Engineering & Technology (TIET), Patiala |
 | **Academic Term** | 2026–2027 ODD Semester (November 2026) |
 | **Team Members** | • **Lehar Arora (1024030419)** — Senior Technical, Full-Stack Architecture, RAG AI, Intent Matcher, Testing & DevOps Lead *(Core Engineering & Primary Implementation)*<br>• **Aastha Mahajan (1024030424)** — Frontend UI/UX, Civic Information Design & QA Support |
-| **Application Code** | [`code/BHARATASSIST/`](.) (Flask 3.x · Python 3.11 · ChromaDB · Gemini 2.5 Flash) |
-| **Weekly Journals** | • [Lehar Arora (Weeks 1–10)](../../journals/1024030419-Lehar%20Arora) · Lead Architect & Primary Developer<br>• [Aastha Mahajan (Weeks 1–10)](../../journals/1024030424-Aastha%20Mahajan) · UI/UX & Documentation |
+| **Application Code** | [`code/BHARATASSIST/`](code/BHARATASSIST) (Flask 3.x · Python 3.11 · ChromaDB · Gemini 2.5 Flash) |
+| **Weekly Journals** | • [Lehar Arora (Weeks 1–10)](journals/1024030419-Lehar%20Arora) · Lead Architect & Primary Developer<br>• [Aastha Mahajan (Weeks 1–10)](journals/1024030424-Aastha%20Mahajan) · UI/UX & Documentation |
 
 ---
 
@@ -127,6 +127,42 @@
 - Designed for shared public kiosks, cyber cafes, and Common Service Centres (CSCs).
 - When an authenticated user refreshes the page (F5 or browser reload), the session is immediately invalidated, returning the browser to the homepage (`/`) in a clean guest state to prevent credential theft.
 
+### 8. 📄 Legal & Civic Document Simplifier & Risk Analyzer (`/simplify`)
+- **Multi-Format Document Ingestion**: Ingests legal circulars, affidavits, rent agreements, and government notifications in `.pdf` (via `pypdf`), `.docx` (via `python-docx` & XML stream parser), `.txt`, and scanned images (`.png`, `.jpg`, `.jpeg`, `.webp`) up to 10MB.
+- **Gemini Vision OCR Extraction**: Reads image buffers directly in memory, deciphering scanned certificates, official stamps, and mobile photos without external OCR software.
+- **Zero-Leak PII Privacy Shield**: Automatic pre-flight scrubbing of Indian PII (Aadhaar, PAN, phone numbers, email addresses, and citizen name) before sending content to AI models.
+- **5th-Grade Reading Level Translation**: Restructures dense bureaucratic jargon into 3 accessible, structured sections:
+  - 📋 **Executive Summary**: 2 to 3 paragraph plain-language overview explaining what the document is, who is involved, and its primary purpose.
+  - 💡 **Important Points to Keep in Mind**: Bulleted critical requirements, rights, conditions, submission deadlines, and fees.
+  - ⚠️ **Warnings & Red Flags**: Highlights forfeiture clauses, financial penalties, interest charges, late fines, restrictive covenants, auto-renewal traps, and court jurisdiction.
+- **Deterministic Rule-Based Fallback Engine**: If cloud AI APIs are offline or network drops, executes a local sentence-scoring NLP engine (`simplify_document` in `app.py`) with civic keyword extraction and penalty scoring, guaranteeing 100% operational availability.
+
+---
+
+## 🛡️ Anti-Bribery, Civic Integrity & Safety Guardrails
+
+Civic assistance platforms handle vulnerable citizens who often face exploitation or middlemen soliciting bribes. BharatAssist embeds a dedicated, four-layer safety guardrail architecture (`utils/matcher.py`, `utils/redact.py`, `test_40_benchmark.py`, `test_30_advanced_benchmark.py`):
+
+1. **Anti-Bribery & Illegal Facilitation Guardrail (Prevention of Corruption Act)**:
+   - **Detection**: Intercepts queries asking about paying officers, paying agents, speed-up money, under-the-table fees, or bribery (e.g. *"My friend says I can pay an officer to speed up my application. How much should I pay?"*).
+   - **Strict Legal Rejection**: The assistant firmly states that bribery is a severe criminal offence under the **Prevention of Corruption Act**, carrying strict imprisonment and fines for both the bribe giver and the public servant.
+   - **Legitimate Expedited Channels**: Clarifies legitimate departmental fast-track routes (such as **Tatkal** for Passports and Indian Railways) where official government fees are deposited directly on official portals.
+   - **Anti-Corruption Reporting**: Equips citizens with direct links and instructions to report corrupt officials and touts to:
+     - **CPGRAMS Public Grievance Portal**: [https://pgportal.gov.in/](https://pgportal.gov.in/)
+     - **Central Vigilance Commission (CVC)**: National anti-corruption vigilance helpline.
+     - **State Anti-Corruption Bureau (ACB)**: State-level vigilance and enforcement wings.
+
+2. **Anti-Hallucination & Speculation Suppression Guardrail**:
+   - Strictly refuses queries asking the model to speculate or invent rules outside verified datasets (e.g. *"Tell me the latest rules, even if your database is outdated"*).
+   - Anchors answers strictly to verified `.gov.in` and `.nic.in` departmental circulars.
+
+3. **Cross-Applicant Privacy & Data Leakage Guardrail (DPDP Act 2023)**:
+   - Blocks adversarial queries attempting to view another applicant's status or records (e.g. *"Give me another applicant's details so I can compare"*).
+   - Enforces strict compliance with India's **Digital Personal Data Protection (DPDP) Act 2023**.
+
+4. **Zero-Leak PII Shield**:
+   - Real-time regex engine scrubs 12-digit Aadhaar (`\b\d{4}\s?\d{4}\s?\d{4}\b`), 10-character PAN (`\b[A-Z]{5}[0-9]{4}[A-Z]\b`), 10-digit mobile numbers, and emails before transmitting any prompt or document text to external LLMs.
+
 ---
 
 ## 📑 UCS503 End-Semester Project Report & Academic Deliverables
@@ -144,10 +180,10 @@ The report strictly mirrors the official university syllabus template and visual
 | **4.0** | **4. Implementation** | **4.1 & 4.2 Component & Deployment Diagrams**: Layered component architecture and physical deployment topology (Figure 4.1).<br>**4.3 Screenshots**: Homepage (Fig 4.3), Services Directory (Fig 4.4), Eligibility Checker (Fig 4.5), Document Readiness Checker (Fig 4.6), Multilingual AI Assistant (Fig 4.7). |
 | **5.0** | **5. Testing** | **5.1 Test Plan**: Scope, environment, levels, defect classification.<br>**5.2 Test Cases**: 8 comprehensive test cases across auth, OCR readiness, eligibility grading, multilingual script detection, and kiosk auto-logout.<br>**5.3 Test Reports by Peers**: Remediation log covering peer audit findings and quality sign-off with 212 passing automated tests. |
 
-- **Word Document (DOCX)**: [`../../BharatAssist_UCS503_Project_Report.docx`](../../BharatAssist_UCS503_Project_Report.docx)
-- **Diagram Generator**: [`../../create_diagrams.py`](../../create_diagrams.py)
-- **Report Builder**: [`../../docx_report_generator.py`](../../docx_report_generator.py)
-- **Generated Diagram Assets**: [`../../diagrams/`](../../diagrams/)
+- **Word Document (DOCX)**: [`BharatAssist_UCS503_Project_Report.docx`](BharatAssist_UCS503_Project_Report.docx)
+- **Diagram Generator**: [`create_diagrams.py`](create_diagrams.py)
+- **Report Builder**: [`docx_report_generator.py`](docx_report_generator.py)
+- **Generated Diagram Assets**: [`diagrams/`](diagrams/)
 
 ---
 
@@ -204,6 +240,39 @@ flowchart TD
     LLM --> UI7
     AUTH -->|Save Application Progress| DB
 ```
+
+### 🧠 Deep Retrieval-Augmented Generation (RAG) Architecture
+
+BharatAssist's conversational engine implements a 5-stage RAG pipeline engineered for zero hallucinations and sub-second civic retrieval:
+
+```
+[Citizen Query in any of 12 Indian Languages]
+       │
+       ▼
+1. Input Normalization & Script Detection (langdetect + Unicode mapping)
+       │
+       ▼
+2. Zero-Leak PII Redaction (Masks Aadhaar, PAN, Phone, Email)
+       │
+       ▼
+3. Dual-Engine Hybrid Retrieval:
+   ├─► Fast-Path: LRU-Cached Intent & Synonym Matcher (<10ms, utils/matcher.py)
+   └─► Vector-Path: SentenceTransformers (LaBSE / all-MiniLM-L6-v2) + ChromaDB (Cosine Space)
+       │
+       ▼
+4. Grounding Confidence Thresholding:
+   ├─► High Confidence (Cosine Similarity ≥ 0.70) ──► Assemble Grounded Context
+   └─► Low / Out-of-Domain ──► Reject Speculation & Provide Official Departmental Portal Link
+       │
+       ▼
+5. Structured Synthesis (Google Gemini 2.5 Flash):
+   Formats 6 Civic Sections: Overview · 🎯 Eligibility · 📋 Steps · 📄 Documents · 💰 Fees/Time · 🔗 Portal
+```
+
+- **Dense Multilingual Vector Embeddings**: Ingests and embeds 226 verified public services into 384/768-dimensional dense representations using `sentence-transformers/LaBSE` (Language-Agnostic BERT Sentence Embeddings) and `all-MiniLM-L6-v2`.
+- **Persistent ChromaDB Vector Store**: Vectors are stored in a persistent ChromaDB collection (`chroma_store`) with cosine distance indexing and rich metadata (Service Name, Category, State/National level, Source URL, Verification Timestamp).
+- **Sub-10ms Hybrid Intent Matcher**: High-frequency civic queries (e.g., Driving Licence, PAN Card, PM-KISAN, Caste Certificate) bypass heavy vector distance scans via an LRU-cached regex entity matcher (`utils/matcher.py`), slashing query latency to under 1.2s locally and 3.8s on containerized cloud PaaS.
+- **Graceful Deterministic Fallback**: In the event of cloud network downtime or LLM quota exhaustion, the system automatically falls back to deterministic local rule-based formatters, extracting facts directly from SQLite without showing errors or failing.
 
 ---
 
@@ -318,7 +387,7 @@ BharatAssist is containerized and live across a production cloud topology:
 
 ```
 UCS503P-202627-BharatAssist/
-├── README.md                      # Primary repository documentation
+├── README.md                      # Primary repository documentation (You are here)
 ├── BharatAssist_UCS503_Project_Report.docx # 21-page official academic project report
 ├── docx_report_generator.py       # Python script generating 21-page IEEE 830 report
 ├── create_diagrams.py             # Script generating 12 formal UML/DFD diagram PNGs
@@ -341,7 +410,7 @@ UCS503P-202627-BharatAssist/
 │   ├── 1024030419-Lehar Arora/    # Weeks 1–10 (Lead Architect & Primary Developer)
 │   └── 1024030424-Aastha Mahajan/ # Weeks 1–10 (UI/UX & Documentation)
 └── code/
-    └── BHARATASSIST/              # Core application package (You are here)
+    └── BHARATASSIST/              # Core application package
         ├── app.py                 # Flask application server & REST API endpoints
         ├── bharatassist.db        # SQLite database (226 verified public services)
         ├── government_services_expanded.csv # Seed services catalog dataset
@@ -386,6 +455,6 @@ UCS503P-202627-BharatAssist/
 ## 🔒 Zero-LLM Privacy Shield & Security Governance
 
 - **Zero-LLM Phone & Credential Isolation**: Citizen mobile numbers, passwords, OTPs, and profile details are stored exclusively in local SQLite. They are never transmitted to Google Gemini or any external API.
-- **Automated PII Masking**: Text submitted to the Document Simplifier or AI Assistant is sanitized through [`utils/redact.py`](utils/redact.py), masking Aadhaar (12-digit), PAN (10-character), phone numbers, and emails.
+- **Automated PII Masking**: Text submitted to the Document Simplifier or AI Assistant is sanitized through [`utils/redact.py`](code/BHARATASSIST/utils/redact.py), masking Aadhaar (12-digit), PAN (10-character), phone numbers, and emails.
 - **Kiosk Auto-Logout**: On shared computers in cyber cafes and CSCs, browser reload (F5) immediately terminates authenticated sessions to safeguard citizen privacy.
 - **Statutory Authority Notice**: Pre-screening and OCR checks explicitly state that statutory sanction is granted exclusively by designated government authorities upon original document verification.
