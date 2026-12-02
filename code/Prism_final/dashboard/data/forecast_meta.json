@@ -1,0 +1,46 @@
+{
+  "n_districts": 460,
+  "step_years": 4.5,
+  "base_year": 2020.5,
+  "chosen_model": "Same proportional fall everywhere",
+  "residual_sd": 4.14,
+  "models": [
+    {
+      "model": "No change (persistence)",
+      "rmse": 12.423159473513484,
+      "mae": 10.169782608695654,
+      "r2": -0.2635670320940007
+    },
+    {
+      "model": "Same proportional fall everywhere",
+      "rmse": 4.142227426432254,
+      "mae": 2.8533416588435507,
+      "r2": 0.859524028100673
+    },
+    {
+      "model": "Ridge regression",
+      "rmse": 4.132892752209617,
+      "mae": 2.8672489900622127,
+      "r2": 0.860156451079177
+    },
+    {
+      "model": "Random forest",
+      "rmse": 4.46698673305767,
+      "mae": 3.0673593871711895,
+      "r2": 0.836633317091367
+    },
+    {
+      "model": "Gradient boosting",
+      "rmse": 4.892170533118167,
+      "mae": 3.1148606217469994,
+      "r2": 0.8040535766650732
+    }
+  ],
+  "national_mean": {
+    "2016": 23.9,
+    "2020": 13.8,
+    "2025": 8.0,
+    "2030": 4.7,
+    "2034": 2.7
+  }
+}

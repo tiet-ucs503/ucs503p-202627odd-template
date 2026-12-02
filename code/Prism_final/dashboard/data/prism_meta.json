@@ -1,0 +1,24 @@
+{
+  "n_districts": 640,
+  "n_adp": 103,
+  "n_features": 168,
+  "ap": 0.397,
+  "auc": 0.757,
+  "random_ap": 0.161,
+  "threshold": 0.35,
+  "n_flagged": 161,
+  "recall": 0.612,
+  "precision": 0.391,
+  "adp_unmatched": [
+    "Andhra Pradesh / Alluri Sitharamaraju",
+    "Andhra Pradesh / Parvathipuram Manyam",
+    "Arunachal Pradesh / Namsai",
+    "Chhattisgarh / Kondagaon",
+    "Chhattisgarh / Sukma",
+    "Sikkim / Soreng",
+    "Telangana / Asifabad",
+    "Telangana / Bhadradri-Kothagudem",
+    "Telangana / Bhupalpally"
+  ],
+  "mpi_coverage": 460
+}
