@@ -10,6 +10,8 @@ A fused, validated, and explainable machine learning pipeline for identifying po
 
 * **GitHub Repository:** [https://github.com/Kushal1972/ucs503p-202627-PRISM](https://github.com/Kushal1972/ucs503p-202627-PRISM)
 
+* **Project URL:** https://prism-26-27-3lysq3bcurtjujsh98t2ei.streamlit.app/ 
+
 ## Team
 
 | Name | Roll No. | 
