@@ -1,0 +1,1176 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage[paperwidth=8.5in,paperheight=11in,left=1in,right=1in,top=0.85in,bottom=0.95in,headheight=12pt,headsep=6pt,footskip=24pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs,array,tabularx,longtable,colortbl}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy]{hyperref}
+
+\definecolor{ttl}{RGB}{31,58,95}
+\definecolor{navy}{RGB}{0,0,128}
+\definecolor{hdrfill}{RGB}{31,58,95}
+\definecolor{rowgrey}{RGB}{240,242,246}
+\graphicspath{{figures/}{diagrams/}}
+\setlist[itemize]{itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt,parsep=0pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.12}
+
+% ---------- page style: no header, footer only ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[L]{\color{gray}\small PRISM --- Poverty Risk Identification through Statistical Mapping}
+\fancyfoot[R]{\color{gray}\small Page \thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}
+ \fancyfoot[L]{\color{gray}\small PRISM --- Poverty Risk Identification through Statistical Mapping}\fancyfoot[R]{\color{gray}\small Page \thepage}}
+
+% ---------- headings ----------
+\titleformat{\section}{\Large\bfseries\color{ttl}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ttl}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{4pt}
+\titlespacing*{\subsection}{0pt}{10pt}{2pt}
+\renewcommand{\thesection}{\arabic{section}}
+
+% ---------- captions ----------
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\captionsetup[table]{justification=centering,singlelinecheck=true,skip=4pt}
+\captionsetup[figure]{justification=justified,singlelinecheck=false,skip=4pt}
+
+% ---------- code ----------
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{black!5},keywordstyle=\bfseries,
+ language=Python,showstringspaces=false,columns=fixed,xleftmargin=4pt,xrightmargin=0pt,
+ aboveskip=4pt,belowskip=4pt,frame=l,framerule=2pt,rulecolor=\color{black!15},breaklines=true,upquote=true}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+% ---------- page-size switching (pdfLaTeX) ----------
+\newcommand{\gotoland}{\clearpage\newgeometry{left=0.7in,textwidth=9.6in,top=0.6in,textheight=7.0in,headheight=12pt,headsep=6pt,footskip=22pt}\pdfpagewidth=11in\pdfpageheight=8.5in\relax}
+\newcommand{\gotoport}{\clearpage\restoregeometry\pdfpagewidth=8.5in\pdfpageheight=11in\relax}
+
+% ---------- table helpers ----------
+\newcommand{\hc}[1]{\textbf{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------- contents helper ----------
+\newcommand{\tocitem}[3]{\noindent\hyperref[#3]{\parbox[t]{1.5em}{\textbf{#1}}\parbox[t]{\dimexpr\linewidth-3.4em\relax}{\textbf{#2}}\parbox[t]{1.9em}{\raggedleft\textbf{\pageref*{#3}}}}\par\vspace{6pt}}
+
+\hypersetup{pdftitle={PRISM: Poverty Risk Identification through Statistical Mapping},pdfauthor={Amish Kapoor, Aryan Chaturvedi, Kushal}}
+
+\begin{document}
+
+% ================= COVER =================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.35in}
+\includegraphics[width=1.9in]{logo.png}\\[0.55in]
+{\fontsize{46}{50}\selectfont\bfseries\color{ttl} PRISM}\\[0.2in]
+{\large\bfseries Poverty Risk Identification through Statistical Mapping}\\[0.18in]
+{\itshape A district-level machine learning study of India: data integration, clustering, risk scoring,\\explainability and forecasting}\\[0.5in]
+{\Large\bfseries PROJECT REPORT}\\[0.35in]
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{}}
+\textbf{Submitted by:} & Amish Kapoor, Aryan Chaturvedi, Kushal\\
+\textbf{Roll Numbers:} & 1024160005, 1024160009, 1024160003\\
+\textbf{Batch:} & 3P11\\
+\textbf{Submitted to:} & Mr.\ Jeelani Asif\\
+\textbf{Department:} & Computer Science and Engineering\\
+\textbf{Institution:} & Thapar Institute of Engineering and Technology\\
+\textbf{Academic Session:} & 2026--2027\\
+\end{tabular}
+\end{center}
+\clearpage
+\setcounter{page}{1}
+
+% ================= ABSTRACT + CONTENTS =================
+{\noindent\Large\bfseries\color{ttl}Abstract}\label{sec:abstract}\par\vspace{2pt}
+PRISM (Poverty Risk Identification through Statistical Mapping) is a district-level machine learning project that asks whether public data can recover the Government of India's Aspirational Districts Programme list, and how well that holds up on states a model has never seen. It combines the Census of India 2011, the National Family Health Survey-5 (NFHS-5) and NITI Aayog's National Multidimensional Poverty Index (MPI) 2023. A large share of the work is data preparation: four files with no common identifier are joined on a normalised state-and-district key, 73,632 long-format NFHS-5 records are pivoted to 105 indicators per district, missing values are imputed with a retained mask, counts are converted to rates, and 224 numeric features are pruned to 168 by a 0.90 correlation rule.
+
+On the resulting $640\times168$ matrix the project applies K-Means clustering ($k=3$, label-free), a class-weighted Random Forest validated with five-fold GroupKFold by state, TreeSHAP explanations computed inside each held-out fold, and a separate poverty-headcount forecast. Under state-held-out validation the Random Forest reaches an average precision of 0.397 and a ROC-AUC of 0.757, against a random baseline of 0.161; an ordinary random split would report 0.539. It outperforms logistic regression (0.267) and gradient boosting (0.367) under identical folds. At a threshold of 0.35, 161 districts are flagged and 63 of the 103 matched official districts are found (recall 61.2\%, precision 39.1\%). The signal comes from Census and NFHS-5 indicators; the MPI columns add almost nothing. The forecast, built on 460 districts with two survey rounds, selects a proportional-fall model with a held-out RMSE of about 4.14 percentage points. PRISM is a screening aid, not an official classification.
+
+\textbf{Keywords:} district development, multidimensional poverty, data integration, imputation, feature selection, K-Means, Random Forest, GroupKFold, SHAP, forecasting, Streamlit.
+
+\vspace{4pt}
+{\noindent\Large\bfseries\color{ttl}Contents}\par\vspace{4pt}
+\begin{multicols}{2}
+\small
+\tocitem{}{Abstract}{sec:abstract}
+\tocitem{1}{Introduction}{sec:intro}
+\tocitem{2}{Problem Statement}{sec:problem}
+\tocitem{3}{Objectives}{sec:objectives}
+\tocitem{4}{Data Sources and Dataset Description}{sec:data}
+\tocitem{5}{Data Preparation}{sec:prep}
+\tocitem{6}{Methodology: Machine Learning}{sec:method}
+\tocitem{7}{System Architecture and Implementation}{sec:arch}
+\tocitem{8}{Results and Evaluation}{sec:results}
+\tocitem{9}{Discussion}{sec:discussion}
+\tocitem{10}{Limitations}{sec:limits}
+\tocitem{11}{Future Scope}{sec:future}
+\tocitem{12}{Conclusion}{sec:conclusion}
+\tocitem{}{References and Project Resources}{sec:refs}
+\tocitem{A}{Running the Dashboard and Reproducibility}{app:run}
+\tocitem{B}{System Design Diagrams}{app:diagrams}
+\tocitem{C}{Project Plan (Gantt Chart)}{app:gantt}
+\tocitem{D}{Test Cases}{app:tests}
+\end{multicols}
+\clearpage
+
+% ================= 1-3 =================
+\section{Introduction}\label{sec:intro}
+National and state averages hide large differences between districts in literacy, amenities, health, nutrition and multidimensional poverty. The Aspirational Districts Programme names 112 districts for focused development attention. PRISM uses this list as a reference label for a machine learning screening exercise: can indicators from public datasets identify districts whose profile resembles the list? Around that question the project also groups districts by similarity, explains each score, projects poverty forward and presents everything in an interactive dashboard.
+
+``Risk'' in this report means the model's estimated similarity to the observed Aspirational District label. It is not a poverty measurement, an official score, or proof that a district qualifies for the programme. Figure~\ref{fig:pipeline} (Section~\ref{sec:prep}) shows the whole pipeline. Section~\ref{sec:prep} describes data preparation, because the quality of the $640\times168$ matrix sets the ceiling for every model; Section~\ref{sec:method} the machine learning methods and validation design; Section~\ref{sec:results} the results, including baselines, an ablation study and a comparison of validation schemes.
+
+\section{Problem Statement}\label{sec:problem}
+How can several public datasets be integrated at district level to identify districts whose development profiles resemble those in the Aspirational Districts Programme, with performance measured honestly on states not seen in training? Two supporting questions follow: can districts be grouped into interpretable clusters without using the label, and can the change in poverty between two survey rounds support a cautious projection?
+
+\section{Objectives}\label{sec:objectives}
+\begin{itemize}
+\item Integrate Census 2011, NFHS-5 and NITI Aayog MPI 2023 at district level with an auditable join, and build a proxy label from the 112-district list.
+\item Prepare a consistent dataset: resolve names, reshape, impute, derive comparable rates and remove redundant features.
+\item Explore district groups with K-Means; train a risk-screening classifier with state-held-out validation and compare it with baselines.
+\item Measure which data source carries the signal, explain scores with SHAP, and add a caveated poverty projection and dashboard.
+\end{itemize}
+
+\section{Data Sources and Dataset Description}\label{sec:data}
+The Census table is the spine because it lists all 640 districts of the 2011 geography. The other files use a later, partly different geography (NFHS-5 alone lists 707 districts), so using them as the base would create districts with no Census data.
+
+\begin{table}[H]
+\centering\small
+\caption{The four input files and their raw shapes.}
+\begin{tabular}{@{}L{1.05in}L{1.3in}L{1.55in}L{1.4in}@{}}
+\toprule
+\hc{Dataset}&\hc{Raw shape}&\hc{Information used}&\hc{Role in PRISM}\\\midrule
+Census of India 2011&640 districts $\times$ 118 columns&Population, literacy, social groups, workers, household amenities, assets&Main feature source; defines the 640-row spine\\
+NFHS-5 (2019--21)&73,632 rows (district $\times$ indicator): 707 districts, 105 indicators&Health, nutrition, immunisation, anaemia, sanitation, family planning&Health and welfare features\\
+NITI Aayog MPI 2023&638 districts $\times$ 6 measures&Headcount ratio, intensity and MPI for NFHS-4 and NFHS-5&Poverty features; basis of the forecast\\
+Aspirational Districts list&112 districts&Official list of programme districts&Target label\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data Preparation}\label{sec:prep}
+Data preparation produced a single numeric matrix with one row per district. All steps are implemented in \code{build_results.py}, which asserts the expected row, label and feature counts so that a silent merge failure stops the build.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig1_pipeline.png}
+\caption{End-to-end PRISM pipeline. Counts under the boxes are the shape of the data after each preparation step.}\label{fig:pipeline}
+\end{figure}
+
+\subsection{Entity resolution: a shared district key}
+None of the four files shares a district identifier. Spellings differ (``Purnea'' in the programme list, ``Purnia'' in the Census) and the same district name occurs in more than one state, so joining on raw names would both miss true matches and create false ones. Names are normalised and combined with the state into a composite key:
+\begin{lstlisting}
+def norm(s):
+    s = str(s).strip().lower()
+    s = re.sub(r"[^a-z0-9 ]", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+dkey = norm(state) + "__" + norm(district)   # e.g. bihar__purnia
+\end{lstlisting}
+Normalisation removes case, punctuation and repeated spaces; the state prefix stops same-named districts colliding. Differences it cannot remove are handled by a dictionary of eleven explicit overrides for the programme list (for example Purnea $\to$ Purnia, Dholpur $\to$ Dhaulpur, Kanker $\to$ Uttar Bastar Kanker), so every manual decision is visible in code.
+
+\subsection{Reshaping NFHS-5 from long to wide}
+NFHS-5 is supplied as one row per district and indicator (73,632 rows). It is pivoted with the district key as index and the indicator name as column, so that, for example, the three Nicobar rows (population below 15 years $=23.0$, sex ratio $=973.0$, women ever attended school $=78.0$) become one row with three columns. Rows with no data are dropped, and if a key still repeats, the row with the most non-missing values is kept. The result is 707 districts $\times$ 105 indicators.
+
+\subsection{Merging and constructing the label}
+The tables are joined onto the Census spine with left joins, so the result always has 640 rows. 608 districts match NFHS-5 (the other 32, mostly districts renamed or moved to another state after 2011, have no NFHS-5 row, so every NFHS-5 value for them is imputed; three of them, Haridwar, Dantewada and Dahod, are official districts); 460 match the MPI file (180 have no MPI row); and 103 of the 112 official districts match. The nine that do not are Alluri Sitharamaraju, Parvathipuram Manyam, Namsai, Kondagaon, Sukma, Soreng, Asifabad, Bhadradri-Kothagudem and Bhupalpally, which were created or renamed after the 2011 Census. They cannot be given a label, so the model is trained with 103 positives rather than 112.
+
+The label is a \textbf{proxy}: it records membership of a programme list, not an independently measured poverty status. This matters throughout and is discussed in Section~\ref{sec:limits}.
+
+\subsection{Types and missing values}
+MPI values arrive as text such as ``12.47\%''; the percent sign is stripped and the values converted to numbers. A binary feature \code{mpi_available} records whether a district has an NFHS-5 MPI value (1 for 460 districts).
+
+Missingness was measured before imputation. Across 226 numeric columns, 4,229 of 144,640 cells (2.9\%) were missing, spread over 109 columns. The pattern is not random (Figure~\ref{fig:missing}): the Census table is complete, NFHS-5 is missing 5.0\% of its cells (up to 32 districts for the worst indicator), and the MPI columns 23.5\%, almost entirely because of the 180 unmatched districts.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig2_missing.png}
+\caption{Left: share of cells missing by source. Right: number of districts missing a value in each of the 109 columns that have any gap.}\label{fig:missing}
+\end{figure}
+
+\subsection{Imputation and the missingness mask}
+Missing cells are filled with the column median, which, unlike the mean, is not pulled by the extreme districts that make many indicators skewed. Two decisions limit the harm imputation can do. First, a boolean mask of every imputed cell is saved before filling; when SHAP selects the reasons for a district's score, features imputed for that district are excluded, so the dashboard never shows an invented value as evidence. Second, the 180 districts without MPI are identifiable through \code{mpi_available}, so the model can learn that this group differs. Medians are computed once on all 640 districts; this is label-free, so it cannot leak labels, but test rows contribute slightly to the medians (Section~\ref{sec:limits}).
+
+\subsection{Feature engineering: counts to rates}
+Most Census columns are counts, and a count of literate people mostly measures district size: Thane had 8,227,161 literate people in 2011 and Dibang Valley 4,436 (a ratio of about 1,850), while their literacy rates are 74.4\% and 55.4\%. A model fed counts would separate large districts from small ones rather than poor from non-poor ones, so counts are converted to rates and the raw count columns dropped.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Rate construction.}
+\begin{tabular}{@{}L{1.3in}L{1.9in}L{2.5in}@{}}
+\toprule
+\hc{Group}&\hc{Formula}&\hc{Examples}\\\midrule
+Population counts&$100\times$ count $\div$ Population&Literate, SC, ST, workers, religions, education, age groups\\
+Household counts&$100\times$ count $\div$ Households&Water source, lighting, latrine, bathing facility, fuel, assets\\
+Sex ratio&$1000\times$ Female $\div$ Male&Females per 1,000 males\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This leaves 224 numeric features (Census 117, NFHS-5 101, MPI 6). The six MPI columns are NFHS-4 headcount and intensity, NFHS-5 headcount and intensity, the NFHS-5 MPI score and \code{mpi_available}. The NFHS-4 MPI score is stored as text in the source, is not converted and is not used; it is the product of headcount and intensity and would be largely redundant.
+
+\subsection{Redundancy pruning}
+Many features carry nearly the same information (household electricity and electric lighting, or an MPI score derived from headcount and intensity). Correlated copies split importance and blur explanations, add variance in a table of only 640 rows, and inflate the feature space. The rule is reproducible: compute the absolute pairwise Pearson correlations and, for each column, drop it if its correlation with any earlier column exceeds 0.90. Of 24,976 feature pairs, 107 exceed the cut-off and 56 of the 224 columns are removed. The remaining 168 features are 82 from Census, 82 from NFHS-5 and 4 from MPI (NFHS-4 headcount, NFHS-4 intensity, NFHS-5 intensity and \code{mpi_available}).
+
+\subsection{The final table and quality checks}
+The final table has 640 districts across 35 states and union territories, 168 features, and 103 positive labels (16.1\%) against 537 negative (83.9\%). A classifier that answers ``no'' for every district would be 83.9\% accurate and find nothing, so accuracy is not used (Section~\ref{sec:metrics}). The build asserts exactly 640 rows, 103 positives and 168 features, so a change to a file or a name override that alters these counts stops the script. A diagnostic notebook checks the Census-to-NFHS match state by state, and all random operations use \code{random_state = 42}.
+
+% ================= 6 =================
+\section{Methodology: Machine Learning}\label{sec:method}
+\subsection{Problem formulation and metrics}\label{sec:metrics}
+The supervised task is binary classification: district $i$ has a feature vector $x_i$ of 168 values and a label $y_i\in\{0,1\}$, where 1 means it is on the official list. The model outputs a score $s_i\in[0,1]$. With 103 positives and 537 negatives the metrics must be insensitive to class imbalance.
+\begin{itemize}
+\item Precision $=\mathrm{TP}\div(\mathrm{TP}+\mathrm{FP})$ and recall $=\mathrm{TP}\div(\mathrm{TP}+\mathrm{FN})$: the share of flagged districts that are listed, and the share of listed districts that are flagged.
+\item Average precision (AP): the area under the precision--recall curve, $\mathrm{AP}=\sum_n (R_n-R_{n-1})P_n$. A random ranking scores the prevalence, 0.161. AP is the primary metric because it rewards ranking listed districts near the top, which is what a screening tool is for.
+\item ROC-AUC: the probability that a random listed district scores higher than a random unlisted one (0.5 for a random ranking).
+\end{itemize}
+
+\subsection{Unsupervised learning: K-Means}
+K-Means partitions districts into $k$ clusters by minimising the within-cluster sum of squares, where $z_i$ is the standardised feature vector and $\mu_k$ the centre of cluster $k$. Lloyd's algorithm alternates between assigning each district to the nearest centre and moving each centre to the mean of its members until assignments stop changing.
+\[ J=\sum_k\sum_{i\in C_k}\lVert z_i-\mu_k\rVert^2 \]
+Twelve indicators are used: NFHS-4 poverty headcount and intensity, NFHS-5 intensity, MPI availability, literacy, share of workers, electric lighting, bathing facility, drinking water within the premises, sex ratio, and ST and SC shares. They are standardised first so that a percentage does not dominate a per-1,000 variable. The settings are $k=3$, ten restarts (\code{n_init = 10}) and a fixed seed; the official label is not used, and clusters are named afterwards from their profiles. Quality is assessed with the silhouette score $s=(b-a)\div\max(a,b)$, where $a$ is a district's mean distance to its own cluster and $b$ to the nearest other one. PCA is used only to draw the clusters.
+
+\subsection{Supervised learning: Random Forest}
+A Random Forest averages many decision trees, each trained on a bootstrap sample of districts and considering only a random subset of features at each split (the square root of 168, about 13). Averaging decorrelated trees reduces the variance of a single tree, and the risk score is the mean of the trees' predicted probabilities. It suits this table because it models non-linear effects and interactions, needs no scaling, tolerates correlated and noisy features, is stable with 640 rows, and supports exact TreeSHAP explanations.
+
+Because positives are a minority, \code{class_weight = "balanced"} weights each class by $n\div(K\cdot n_c)$: a positive district weighs $640\div(2\times103)=3.11$ and a negative one $640\div(2\times537)=0.60$. The forest has 300 trees and seed 42; no hyperparameter search was performed.
+
+\subsection{Validation: GroupKFold by state}
+Districts in one state share policies, data collection and history, so they resemble each other. In a random split, neighbouring districts of a state fall on both sides, and the model can score well by recognising the state's pattern, which overstates performance on an unseen state. PRISM therefore uses five-fold GroupKFold with the state as the group: all districts of a state are held out together (each fold has 128 districts from 6 to 8 states), a district's score comes from a model that never saw its state, and the five held-out sets are pooled into out-of-fold scores.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig3_folds.png}
+\caption{The five folds. Each row shows which states are held out (orange) and which are used for training (blue).}\label{fig:folds}
+\end{figure}
+
+\subsection{Baselines, ablation and threshold}
+Three comparison models use the same features and folds: logistic regression (standardised, L2 with $C=0.1$, balanced weights), gradient boosting (150 trees, depth 2, learning rate 0.05, subsample 0.8) and an unweighted Random Forest. None is tuned, so the comparison is between sensible defaults. To find which source carries the signal, the forest is retrained on subsets of the 168 features (Census only, NFHS-5 only, MPI only, without MPI, without Census), and to measure how much a random split overstates performance, the full model is also scored with a stratified random five-fold split.
+
+A score becomes a flag only at a threshold. PRISM takes the highest threshold that keeps recall at or above 0.60 on the out-of-fold precision--recall curve, which gives 0.35. Because it is chosen on the same scores that are then reported, precision and recall at 0.35 are slightly optimistic; 103 positives are too few to spare a separate hold-out.
+
+\subsection{Explainability with SHAP}
+SHAP assigns each feature a share of a prediction using Shapley values. For feature $j$ and feature set $F$:
+\[ \varphi_j=\sum_{S\subseteq F\setminus\{j\}}\frac{|S|!\,(|F|-|S|-1)!}{|F|!}\Big[f(S\cup\{j\})-f(S)\Big] \]
+The values sum to the difference between the district's score and the average score. TreeSHAP computes them exactly for tree ensembles, and in PRISM it is run inside each held-out fold. For each district the three features with the largest positive contribution are shown, with the district's value and the national median; imputed features and \code{mpi_available} are skipped. SHAP describes how the model uses features and does not establish causes.
+
+\subsection{Poverty forecasting}
+The forecast uses the 460 districts with an MPI headcount in both NFHS-4 (about 2016) and NFHS-5 (about 2020.5), a step of 4.5 years. Five models predict the next headcount from the current one $h_t$ and, for the regression models, four context features (literacy, electric lighting, ST and SC shares): persistence ($\hat h=h_t$), proportional fall ($\hat h=r\cdot h_t$, with $r=\sum h_{\text{NFHS-5}}\div\sum h_{\text{NFHS-4}}$ fitted on training states), Ridge regression ($\alpha=3$), Random Forest regression (300 trees, minimum leaf 5) and gradient boosting. All are scored on the same state-held-out folds with predictions clipped to 0--100\%.
+
+Only the two smooth models can be applied repeatedly, and the simpler proportional model is chosen unless Ridge improves RMSE by more than 1\%. It is applied once per further step to give 2025, 2030 and 2034, with a band of $\pm1.28\cdot\sigma\cdot\sqrt{k}$ for step $k$, where $\sigma=4.14$ percentage points is the held-out residual standard deviation (an 80\% interval if errors are roughly normal and independent).
+
+% ================= 7 =================
+\section{System Architecture and Implementation}\label{sec:arch}
+PRISM is a Python pipeline (pandas and NumPy for preparation; scikit-learn for K-Means, Random Forest, GroupKFold, Ridge, boosting, PCA and metrics; SHAP TreeExplainer per fold) and a Streamlit dashboard with Plotly and Altair. Scripts rebuild the results, the forecast and the map boundaries (GeoJSON simplified with Shapely), and precomputed CSV, JSON and GeoJSON files feed the dashboard, so it launches without rerunning the models. Its seven sections are \textbf{Map} (district choropleth of risk, group or forecast), \textbf{Find a district} (score, rank, flag, group and top reasons), \textbf{Forecast}, \textbf{States} (official versus flagged counts), \textbf{District groups}, \textbf{How far to trust it} (validation metrics) and \textbf{Data and limits}. The design of the system is documented with UML and data flow diagrams in Appendix~\ref{app:diagrams}.
+
+% ================= 8 =================
+\section{Results and Evaluation}\label{sec:results}
+\subsection{Clustering}
+Although the label was not used, 92 of the 103 official districts (89\%) fall in the two higher-deprivation groups, an independent sign that the groups reflect real differences. However, the silhouette score is only 0.20 at $k=3$ (0.21 at $k=2$), so the groups overlap strongly (Figure~\ref{fig:clusters}). They are descriptive segments of a continuum, and $k=3$ is a fixed setting that the silhouette score does not single out.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Profile of the three K-Means groups (means within each group).}
+\begin{tabular}{@{}L{1.4in}R{0.6in}R{0.85in}R{0.65in}R{0.55in}R{0.55in}R{0.5in}@{}}
+\toprule
+\hc{Group}&\hc{Districts}&\hc{On official list}&\hc{NFHS-4 poverty (\%)}&\hc{Literacy (\%)}&\hc{ST share (\%)}&\hc{Mean risk}\\\midrule
+Tribal-majority belt&163&46 (28.2\%)&28.0&57.3&52.2&0.36\\
+Higher deprivation, mixed communities&193&46 (23.8\%)&34.0&55.9&4.8&0.37\\
+Lower deprivation&284&11 (3.9\%)&13.4&69.9&6.7&0.12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig4_clusters.png}
+\caption{Left: districts projected to two principal components (54\% of variance), coloured by K-Means group (display only). Right: silhouette score for $k=2$ to 8.}\label{fig:clusters}
+\end{figure}
+
+\subsection{Classification performance}
+\begin{table}[!htbp]
+\centering\small
+\caption{Headline results of the Random Forest under state-held-out validation.}
+\begin{tabular}{@{}L{1.7in}L{0.9in}L{3.1in}@{}}
+\toprule
+\hc{Measure}&\hc{Result}&\hc{Interpretation}\\\midrule
+\textbf{Average precision}&0.397&Random-ranking baseline is 0.161 (about 2.5 times)\\
+\textbf{ROC-AUC}&0.757&Ranking quality above chance (0.5)\\
+\textbf{Threshold / districts flagged}&0.35 / 161&Highest cut-off keeping recall at least 0.60\\
+\textbf{Official districts found}&63 of 103&Recall 61.2\%\\
+\textbf{Precision}&39.1\%&63 of the 161 flagged are on the list\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model ranks listed districts well above chance, but precision is modest: 98 of the 161 flagged districts are not on the list. These may deserve examination, but the model does not establish that they should join the programme. The 75\% target in the project proposal was not reached for precision and recall together. Table~\ref{tab:folds} shows the result by fold.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig5_curves.png}
+\caption{Out-of-fold precision--recall curve (the orange point is the chosen threshold of 0.35) and ROC curve.}\label{fig:curves}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Results by fold. Each fold holds out different states.}\label{tab:folds}
+\setlength{\tabcolsep}{9pt}\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\hc{Fold}&\hc{Districts}&\hc{States}&\hc{Official}&\hc{Prevalence}&\hc{AP}&\hc{ROC-AUC}\\\midrule
+1&128&6&12&0.094&0.408&0.701\\
+2&128&7&19&0.148&0.279&0.743\\
+3&128&7&17&0.133&0.505&0.869\\
+4&128&8&25&0.195&0.592&0.845\\
+5&128&7&30&0.234&0.618&0.765\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AP ranges from 0.28 to 0.62 between folds and exceeds each fold's own baseline every time. The spread is wide because each fold holds only 6 to 8 states and 12 to 30 listed districts. The pooled 0.397 is more reliable than any single fold, but no confidence interval is claimed; bootstrapping by state is future work. Scores for listed and unlisted districts overlap strongly, which is what limits precision.
+
+\subsection{Why state-held-out validation, and why a Random Forest}
+\begin{table}[!htbp]
+\centering\small
+\caption{Models and validation schemes compared on the same five folds and 168 features (none tuned).}
+\begin{tabular}{@{}L{3.7in}R{1.1in}R{0.9in}@{}}
+\toprule
+\hc{Model / validation}&\hc{Average precision}&\hc{ROC-AUC}\\\midrule
+Random ranking (prevalence)&0.161&0.500\\
+Logistic regression (L2, scaled, balanced)&0.267&0.671\\
+Gradient boosting (150 trees, depth 2)&0.367&0.731\\
+Random Forest, no class weights&0.403&0.763\\
+\textbf{Random Forest, balanced (PRISM), state-held-out}&\textbf{0.397}&\textbf{0.757}\\
+Random Forest, balanced, stratified random split&0.539&0.810\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A random split reports an AP of 0.54 against 0.40 for state-held-out validation; the difference is information the model gets from already having seen other districts of the same state. PRISM reports the lower number because it is meant to score states the model was not trained on. The forest is clearly ahead of logistic regression (0.267) and gradient boosting (0.367): a linear model over 168 correlated features misses the interactions that matter, and a shallow boosted model has less capacity to use them. Class weighting does not change AP (0.397 balanced, 0.403 unweighted); it changes how scores are spread, and so where the 0.35 threshold falls, not how districts are ranked.
+
+\subsection{Operating point}
+\begin{table}[!htbp]
+\centering\small
+\caption{Effect of the threshold on flags, recall and precision.}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\hc{Threshold}&\hc{Flagged}&\hc{Recall (\%)}&\hc{Precision (\%)}\\\midrule
+0.20&337&81.6&24.9\\
+0.25&273&75.7&28.6\\
+0.30&215&69.9&33.5\\
+0.35 (chosen)&161&61.2&39.1\\
+0.40&127&50.5&40.9\\
+0.45&105&42.7&41.9\\
+0.50&81&35.0&44.4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 0.35 the confusion matrix is 63 true positives, 40 false negatives, 98 false positives and 439 true negatives. As a ranking the model is more useful than its precision suggests: of the 20 highest-scored districts 11 are on the list, of the top 50 25, and of the top 100 43.
+
+\subsection{Where the signal comes from}
+\begin{table}[!htbp]
+\centering\small
+\caption{Average precision of the Random Forest on subsets of the features (same five folds).}
+\begin{tabular}{@{}L{2.2in}R{0.8in}R{1.2in}R{0.9in}@{}}
+\toprule
+\hc{Feature subset}&\hc{Features}&\hc{Average precision}&\hc{ROC-AUC}\\\midrule
+All sources&168&0.397&0.757\\
+Census only&82&0.385&0.758\\
+NFHS-5 only&82&0.376&0.724\\
+MPI only&4&0.287&0.689\\
+Without MPI&164&0.410&0.757\\
+Without Census&86&0.393&0.729\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Census features alone (0.385) and NFHS-5 features alone (0.376) each come close to the full model (0.397), and removing the MPI features does not reduce performance (0.410); the four MPI features alone reach 0.287. SHAP agrees: Census holds 58.0\% of total mean absolute SHAP value, NFHS-5 40.5\% and MPI 1.5\%. Differences of 0.01 to 0.02 are within the fold-to-fold spread. Practically, the score does not depend on the MPI, so it is available for the 180 districts without an MPI row, and it is not a restatement of a poverty index: it is built from amenities, education and health.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig6_signal.png}
+\caption{Left: average precision by feature subset. Right: share of total mean absolute SHAP value by data source.}\label{fig:signal}
+\end{figure}
+
+\subsection{Explanations}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{fig7_shap.png}
+\caption{The twelve features with the largest mean absolute SHAP value (out-of-fold). Blue: Census 2011. Orange: NFHS-5.}\label{fig:shap}
+\end{figure}
+
+The most influential features are clean-cooking fuel (LPG or PNG households), women who are overweight or obese, graduate and secondary education, households without a bathing facility, and households with a television or phone: amenities, education and health, consistent with the programme's focus areas. One caution: the model uses a low value of ``women overweight or obese'' as a sign of risk, an association with poorer districts and not a claim that low body weight causes deprivation. \textbf{Example:} Godda (Jharkhand) is on the list and scores 0.88, the second highest in the country; its three reasons are graduates 2.4\% (national median 4.4\%), LPG or PNG households 2.5\% (median 13.4\%) and secondary education 6.0\% (median 10.1\%).
+
+\subsection{Geographic pattern}
+Flags follow the list closely in Jharkhand (18 flagged, 14 official among them) and Odisha, but over-flag Bihar (30 flagged for 13 official), Madhya Pradesh (31 for 8) and Uttar Pradesh (27 for 8). The model finds none of the 4 official districts in Maharashtra, nor any in 11 other states with official districts. Programme selection evidently includes districts in relatively developed states that lag their own state, which absolute indicators do not capture.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Official and flagged districts for the ten states with most official districts.}
+\begin{tabular}{@{}L{1.6in}R{0.8in}R{0.7in}R{0.7in}R{1.2in}@{}}
+\toprule
+\hc{State}&\hc{Districts}&\hc{Official}&\hc{Flagged}&\hc{Official and flagged}\\\midrule
+Jharkhand&24&19&18&14\\
+Bihar&38&13&30&13\\
+Odisha&30&10&10&7\\
+Madhya Pradesh&50&8&31&8\\
+Uttar Pradesh&71&8&27&7\\
+Chhattisgarh&18&8&6&3\\
+Assam&27&7&4&2\\
+Rajasthan&33&5&10&4\\
+Maharashtra&35&4&0&0\\
+Jammu \& Kashmir&22&2&5&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Forecasting}
+Proportional fall and Ridge are nearly identical (RMSE 4.14 and 4.13); Ridge is under 1\% better, below the selection margin, so the simpler model is chosen ($r=0.58$ per 4.5-year step). Persistence has a negative $R^2$ ($-0.26$) because districts did improve. The tree-based regressors are worse (4.47 and 4.89): with two time points there is little for a flexible model to learn beyond the overall rate of decline.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Forecast models on state-held-out folds (460 districts).}
+\begin{tabular}{@{}L{2.8in}R{1.1in}R{0.6in}R{0.7in}@{}}
+\toprule
+\hc{Model}&\hc{RMSE (percentage points)}&\hc{MAE}&\hc{$R^2$}\\\midrule
+No change (persistence)&12.42&10.17&$-0.264$\\
+Same proportional fall everywhere (chosen)&4.14&2.85&0.860\\
+Ridge regression&4.13&2.87&0.860\\
+Random Forest&4.47&3.07&0.837\\
+Gradient boosting&4.89&3.11&0.804\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Mean MPI headcount across the 460 districts, with the mean of the district-level 80\% ranges.}
+\begin{tabular}{@{}rrL{1.9in}L{1.4in}@{}}
+\toprule
+\hc{Year}&\hc{Mean headcount (\%)}&\hc{80\% range (mean of districts)}&\hc{Status}\\\midrule
+2016&23.9&&NFHS-4 survey round\\
+2020&13.8&&NFHS-5 survey round\\
+2025&8.0&4.0 to 13.3&Projection\\
+2030&4.7&0.6 to 12.2&Projection\\
+2034&2.7&0.0 to 11.9&Projection\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{fig8_forecast.png}
+\caption{Observed and projected mean headcount. Shaded: mean 80\% range.}\label{fig:forecast}
+\end{figure}
+
+In this scenario 246 of the 460 districts have a headcount above 10\% in 2020 and 2 do in 2034. The projections come from a repeated proportional decline; they are not official estimates and must not be read as predictions of policy outcomes. The map uses boundary polygons that match 591 of the 640 districts; the rest appear in tables but not on the map.
+
+% ================= 9-12 =================
+\section{Discussion}\label{sec:discussion}
+\textbf{Data preparation shaped the results.} Joining on a state-and-district key with explicit overrides keeps 103 of 112 labels and makes every manual match auditable; converting counts to rates removes the district-size effect; the imputation mask stops invented values being shown as reasons; and pruning 56 redundant columns leaves a feature set SHAP can explain without splitting credit between near-copies.
+
+\textbf{Evaluation design matters more than model choice.} Moving from a random split to state-held-out validation lowers AP from 0.54 to 0.40, a larger change than the gap between the forest and gradient boosting. A random split would have overstated the model by about a third.
+
+\textbf{The signal is in amenities, education and health, not the poverty index.} Removing the MPI leaves performance unchanged, which is reassuring and extends coverage to districts without an MPI row. \textbf{Programme selection is not fully captured by the indicators}: the model over-flags Bihar, Madhya Pradesh and Uttar Pradesh and misses all official districts in Maharashtra, Punjab, Tamil Nadu and nine other states. \textbf{Clustering is descriptive}, useful for communication but not hard segmentation, and \textbf{the forecast is deliberately simple}: with two rounds, one proportional ratio performs as well as Ridge, and extrapolating it three more steps is a strong assumption, which is why it is shown as a scenario with widening ranges.
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Proxy label and matching:} the official list is not independent ground truth, and 103 of 112 districts are matched (nine were created after Census 2011).
+\item \textbf{Coverage and age:} 460 of 640 districts have MPI values (the NFHS-4 MPI score column was left as text and not used) and 608 of 640 have an NFHS-5 row (32 have every NFHS-5 value imputed); many indicators come from Census 2011; the map has polygons for 591 of 640 districts.
+\item \textbf{Selection effects:} the 0.35 threshold was chosen on the scores it is reported on, and imputation medians and the correlation cut-off use all 640 rows (label-free), so precision and recall are slightly optimistic.
+\item \textbf{Small samples and no tuning:} each fold has 12 to 30 listed districts (AP 0.28 to 0.62), no confidence intervals are reported, and all models use defaults.
+\item \textbf{Precision and explanations:} at 39.1\% many flagged districts are not listed, so flags are candidates for review; SHAP shows associations, not causes.
+\item \textbf{Forecast:} two survey rounds only; the proportional decline is assumed to continue and cannot be tested without a later round.
+\end{itemize}
+
+\section{Future Scope}\label{sec:future}
+\begin{itemize}
+\item Add NFHS-6 and newer district data to test the forecast and refresh features.
+\item Build a reviewed boundary crosswalk to recover the nine unmatched districts and the unmapped polygons.
+\item Estimate uncertainty with a bootstrap by state, test the threshold on a separate hold-out, and tune more models while doing imputation and pruning inside each fold.
+\item Add within-state relative indicators, which may explain programme selection better than absolute levels, and review the threshold with domain experts.
+\end{itemize}
+
+\section{Conclusion}\label{sec:conclusion}
+PRISM presents an end-to-end workflow: four unlinked public files are resolved to one district table, engineered into 168 comparable features, explored with clustering, scored with a validated classifier, explained district by district and presented in a dashboard. Under state-held-out validation the classifier reaches an average precision of 0.397 against a random baseline of 0.161, flagging 161 districts and finding 63 of the 103 matched official districts. Comparisons with a random split, other models and feature subsets show where the performance comes from and how easily it can be overstated. A separate projection of poverty headcount for 460 districts has a held-out RMSE of about 4.14 percentage points.
+
+A PRISM score is a model-generated value associated with the Aspirational District label, and a flag means only that a district crossed the threshold. Neither is an official designation, a direct poverty measurement or a recommendation for automatic policy action; human review and local evidence are needed before drawing conclusions about any district.
+
+\phantomsection\label{sec:refs}
+{\noindent\Large\bfseries\color{ttl}References and Project Resources}\par\vspace{2pt}
+\begin{itemize}
+\item Census of India (2011). District-level Census tables.
+\item Ministry of Health and Family Welfare (2019--21). National Family Health Survey-5, district indicators.
+\item NITI Aayog (2023). National Multidimensional Poverty Index: A Progress Review.
+\item NITI Aayog. Aspirational Districts Programme: list of 112 districts.
+\item Breiman, L. (2001). Random Forests. \textit{Machine Learning}, 45(1), 5--32.
+\item Rousseeuw, P. J. (1987). Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. \textit{Journal of Computational and Applied Mathematics}, 20, 53--65.
+\item Lundberg, S. M. and Lee, S.-I. (2017). A unified approach to interpreting model predictions. \textit{NeurIPS} 30.
+\item Lundberg, S. M. et al. (2020). From local explanations to global understanding with explainable AI for trees. \textit{Nature Machine Intelligence}, 2, 56--67.
+\item Pedregosa, F. et al. (2011). Scikit-learn: machine learning in Python. \textit{JMLR}, 12, 2825--2830.
+\item SHAP: \url{https://shap.readthedocs.io/}.
+\item Streamlit: \url{https://docs.streamlit.io/}.
+\item Project source: \url{https://github.com/aking1919/PRISM-26-27}.
+\end{itemize}
+
+% ================= APPENDIX A =================
+\clearpage
+\renewcommand{\thesection}{\Alph{section}}
+\setcounter{section}{0}
+\section{Running the Dashboard and Reproducibility}\label{app:run}
+From the dashboard directory, in a virtual environment.
+
+\textbf{Windows (PowerShell):}
+\begin{lstlisting}[language={}]
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+streamlit run app.py
+\end{lstlisting}
+\textbf{Mac or Linux:}
+\begin{lstlisting}[language={}]
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+\end{lstlisting}
+Precomputed results are included, so the dashboard starts without rebuilding the models. To regenerate them, install \code{requirements-build.txt} and run \code{build_results.py} (merge, clean, engineer, prune, cluster, score and explain; asserts 640 rows, 103 positives and 168 features; \code{random_state = 42}; GroupKFold(5) by state), then \code{build_forecast.py} (two-round model with the 1\% rule), and \code{build_map.py} (591 of 640 polygons matched). The dashboard can be deployed on Streamlit Community Cloud from a GitHub repository whose main file is \code{app.py}.
+
+
+% ================= APPENDIX B (diagrams) =================
+\gotoland
+\section{System Design Diagrams}\label{app:diagrams}
+\vspace{-4pt}\small The diagrams below document the design of PRISM: use case, activity, class, entity-relationship, deployment and communication diagrams, and the data flow diagrams from Level~0 to Level~2. Each is embedded at full resolution, so it can be enlarged on screen without losing detail.\normalsize
+\newcommand{\diagfig}[4]{\begin{center}\includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}\end{center}\vspace{-4pt}\captionof{figure}{\textbf{#3} #4}\par}
+\diagfig{0.62\textheight}{usecase.png}{Use case diagram of the PRISM system.}{Four actors (government data sources, data analyst, Aspirational Districts Programme, policy maker) and the fifteen use cases grouped into data integration, machine learning analysis, validation and explainability, and dashboard and decision support.}
+\gotoport
+\diagfig{0.80\textheight}{activity.png}{Activity diagram of the PRISM workflow.}{Swimlanes for data integration, data preparation, modelling and evaluation, and explainability, with the retrain loop when performance is not satisfactory.}
+\gotoland
+\diagfig{0.80\textheight}{class.png}{Class diagram of the PRISM system.}{Main classes, attributes, operations and relationships, from data sources and processing through the machine learning module to results and the dashboard.}
+\clearpage
+\diagfig{0.80\textheight}{er.png}{Entity-relationship diagram of the PRISM data model.}{District is keyed by dkey and linked to state, Aspirational status, Census, NFHS-5 and MPI data.}
+\clearpage
+\diagfig{0.80\textheight}{deploy.png}{UML deployment diagram of the PRISM dashboard.}{The Streamlit dashboard, runtime libraries, build pipeline and precomputed output files on the host machine, accessed from the user’s browser.}
+\clearpage
+\diagfig{0.80\textheight}{collab.png}{UML communication (collaboration) diagram.}{Numbered messages show the sequence of interactions between the six major processes, the data stores D1 to D4 and the policymaker.}
+\clearpage
+\diagfig{0.80\textheight}{dfd0.png}{Data flow diagram, Level 0 (context diagram).}{PRISM as a single process with its four external entities.}
+\clearpage
+\diagfig{0.80\textheight}{dfd1.png}{Data flow diagram, Level 1: major processes.}{Processes 1.0 to 6.0 with data stores D1 (raw datasets), D2 (fused dataset) and D3 (model outputs and validation results).}
+\clearpage
+\diagfig{0.80\textheight}{dfd2a.png}{Data flow diagram, Level 2: data acquisition and quality assurance (process 1.0).}{Ingestion of the four source files, validation and preparation of the QA report.}
+\clearpage
+\diagfig{0.80\textheight}{dfd2b.png}{Data flow diagram, Level 2: clustering and classification (process 4.0).}{Feature matrix preparation, clustering, classifier training and district status prediction.}
+\gotoport
+\diagfig{0.82\textheight}{dfd2c.png}{Data flow diagram, Level 2: validation and explainability (process 5.0).}{Validation against the official list, quality metrics, feature importance and the compiled report.}
+
+% ================= APPENDIX C (Gantt) =================
+\gotoland
+\section{Project Plan (Gantt Chart)}\label{app:gantt}
+\vspace{-4pt}\small The project ran from 3 August to 20 November 2026 in six phases and 27 tasks, all completed (100\%). The team was Amish Kapoor, Aryan Chaturvedi and Kushal. The chart below is embedded as a vector graphic, so it stays sharp when enlarged; Tables~\ref{tab:phases} and~\ref{tab:tasks} give the same information in a form that is easier to read in print.\normalsize
+\begin{center}\includegraphics[width=\linewidth]{gantt_chart.pdf}\end{center}\vspace{-4pt}
+\captionof{figure}{\textbf{Gantt chart of the PRISM project.} Green bars mark completed work; each column is one day.}
+\begin{table}[H]
+\centering\small
+\caption{Project phases.}\label{tab:phases}
+\begin{tabular}{@{}L{3.6in}L{1.2in}R{0.6in}L{2.3in}@{}}
+\toprule
+\hc{Phase}&\hc{Dates}&\hc{Tasks}&\hc{Team members}\\\midrule
+1. Problem definition, proposal and initial design&3 Aug -- 23 Aug&4&Kushal, Aryan, Amish\\
+2. Dataset collection, matching and integration&24 Aug -- 20 Sep&6&Kushal, Amish, Aryan\\
+3. Data quality, feature engineering and preparation&31 Aug -- 11 Oct&4&Amish, Kushal, Aryan\\
+4. Clustering, classification and model development&5 Oct -- 25 Oct&5&Amish, Kushal, Aryan\\
+5. Model evaluation, explainability and ADP validation&19 Oct -- 8 Nov&5&Kushal, Amish, Aryan\\
+6. Dashboard, documentation and final delivery&2 Nov -- 20 Nov&3&Aryan, Amish, Kushal\\
+\bottomrule
+\end{tabular}
+\end{table}
+\gotoport
+\begin{small}\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{3.25in}L{0.95in}R{0.55in}R{0.5in}R{0.55in}@{}}
+\caption{Task list from the Gantt chart (all tasks 100\% complete).}\label{tab:tasks}\\
+\toprule \hc{Task}&\hc{Assigned to}&\hc{Start}&\hc{End}&\hc{Progress}\\\midrule\endfirsthead
+\toprule \hc{Task}&\hc{Assigned to}&\hc{Start}&\hc{End}&\hc{Progress}\\\midrule\endhead
+\bottomrule\endfoot
+\multicolumn{5}{@{}l}{\cellcolor{rowgrey}\textbf{Phase 1: Problem Definition, Proposal \& Initial Design}}\\
+Problem Framing, Pain-Point Research \& Project Ideation&Kushal&3 Aug&9 Aug&100\%\\
+ML Approach Research, Primary Metric \& Fusion-Layer Design&Aryan&10 Aug&16 Aug&100\%\\
+Proposal Drafting, GitHub Repository Setup \& Submission&Kushal&17 Aug&23 Aug&100\%\\
+Data-Source/ADP Research, Workflow Design \& Pitch Deck&Amish / Aryan&3 Aug&23 Aug&100\%\\
+\multicolumn{5}{@{}l}{\cellcolor{rowgrey}\textbf{Phase 2: Dataset Collection, Matching \& Integration}}\\
+Census 2011 Dataset Collection \& Name-Variant Review&Kushal&24 Aug&30 Aug&100\%\\
+NFHS-5 \& MPI 2023 District-Level Data Collection&Amish&24 Aug&6 Sep&100\%\\
+ADP Ground-Truth List Collection \& District Matching&Aryan&24 Aug&6 Sep&100\%\\
+District-Name Normalization, State Key (dkey) \& Dataset Merging&Amish / Aryan&31 Aug&13 Sep&100\%\\
+Merge Validation, ADP Comparison \& Data-Schema Documentation&Kushal / Amish&7 Sep&20 Sep&100\%\\
+System Design: Use Case, DFD (Level 0-2) \& Activity Diagrams&Aryan&31 Aug&13 Sep&100\%\\
+\multicolumn{5}{@{}l}{\cellcolor{rowgrey}\textbf{Phase 3: Data Quality, Feature Engineering \& Preparation}}\\
+Merged-Dataset EDA: Missing Values, Duplicates \& Median Imputation&Amish&31 Aug&20 Sep&100\%\\
+Feature Engineering: Literacy, Gender, SC/ST \& Worker Rates&Kushal / Aryan&14 Sep&20 Sep&100\%\\
+IQR Outlier Detection, Summary \& Interpretation&Amish / Aryan&5 Oct&11 Oct&100\%\\
+Feature Review, Selection Preparation, Standardization \& PCA&Kushal / Aryan&5 Oct&11 Oct&100\%\\
+\multicolumn{5}{@{}l}{\cellcolor{rowgrey}\textbf{Phase 4: Clustering, Classification \& Model Development}}\\
+Selection of 12 Clustering Features \& Feature Scaling&Amish / Kushal&5 Oct&11 Oct&100\%\\
+K-Means and Agglomerative Clustering; ARI Comparison&Amish&12 Oct&18 Oct&100\%\\
+Cluster Interpretation, ADP Contingency Table \& Analysis&Kushal&12 Oct&18 Oct&100\%\\
+L1 Logistic Regression, Random Forest Importance \& Stratified 5-Fold CV&Kushal / Aryan&12 Oct&25 Oct&100\%\\
+Sequence Diagram \& Class Diagram Design and Refinement&Aryan&12 Oct&18 Oct&100\%\\
+\multicolumn{5}{@{}l}{\cellcolor{rowgrey}\textbf{Phase 5: Model Evaluation, Explainability \& ADP Validation}}\\
+Classifier Evaluation: CV, Precision/Recall/F1, AP, ROC-AUC \& Threshold Selection&Kushal / Amish&19 Oct&25 Oct&100\%\\
+Feature Importance \& SHAP Explainability (Random Forest)&Aryan&19 Oct&1 Nov&100\%\\
+Validation Against Aspirational Districts Programme (ADP) List&Amish&19 Oct&1 Nov&100\%\\
+State-Held-Out Validation, Class Imbalance \& Robustness Checks&Kushal&26 Oct&1 Nov&100\%\\
+Forecasting: Persistence, Proportional Change, Ridge/RF/GB \& Model Selection&Kushal&2 Nov&8 Nov&100\%\\
+\multicolumn{5}{@{}l}{\cellcolor{rowgrey}\textbf{Phase 6: Dashboard, Documentation \& Final Delivery}}\\
+Streamlit Dashboard: Maps, District Search, Forecast \& Model Trust Views&Aryan&2 Nov&20 Nov&100\%\\
+Final Report, Results, Limitations \& Documentation&Amish&2 Nov&20 Nov&100\%\\
+Final Presentation, Viva, SHAP/Forecast Explanations \& Demo&Kushal&9 Nov&20 Nov&100\%\\
+\end{longtable}\end{small}
+
+% ================= APPENDIX D (tests) =================
+\clearpage
+\section{Test Cases}\label{app:tests}
+This appendix lists the 39 test cases written for PRISM. Expected results come from the project report and code. Actual results, status and evidence were recorded by running the project code (\code{build_results.py}, \code{build_forecast.py} and \code{app.py}) in a clean copy of the repository on 02-12-2026.
+
+\begin{table}[H]
+\centering\small
+\caption{Test run details.}
+\begin{tabular}{@{}L{1.5in}L{4.4in}@{}}
+\toprule
+\textbf{Project} & PRISM --- Poverty Risk Identification through Statistical Mapping, version 1.0\\
+\textbf{Class / roll numbers} & 3P11 / 1024160003, 1024160005, 1024160009\\
+\textbf{Environment} & Python 3.13.18 virtual environment; scikit-learn 1.9.1, SHAP 0.54.1, Streamlit 1.67.0; dashboard run headless\\
+\textbf{Execution date} & 02-12-2026\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Test results by module.}
+\begin{tabular}{@{}L{2.4in}R{0.7in}R{0.7in}R{0.7in}R{0.8in}@{}}
+\toprule
+\hc{Module}&\hc{Total}&\hc{Pass}&\hc{Fail}&\hc{Not run}\\\midrule
+Data preparation&15&15&0&0\\
+Clustering (K-Means)&1&1&0&0\\
+Validation&2&2&0&0\\
+Classification model&8&8&0&0\\
+Explainability (SHAP)&3&3&0&0\\
+Forecast&4&4&0&0\\
+Dashboard (Streamlit)&6&6&0&0\\
+\midrule
+\textbf{All modules}&\textbf{39}&\textbf{39}&\textbf{0}&\textbf{0}\\
+\bottomrule
+\end{tabular}
+\end{table}
+By test type, 20 cases are positive, 11 negative and 8 boundary cases.
+
+\subsection*{Observations from the run}
+\begin{enumerate}
+\item Correction: only 608 of the 640 Census districts match NFHS-5. The other 32 (mostly districts renamed or moved to another state after 2011, such as ten Andhra Pradesh districts now in Telangana) have every NFHS-5 value imputed. Three of them (Haridwar, Dantewada, Dahod) are official districts. Earlier project text that said all 640 match was wrong and is corrected in Section~\ref{sec:prep}.
+\item Removing the MPI features gives AP 0.410 or 0.404 depending only on the column order passed to the forest, which shows that differences of about 0.01 are noise.
+\item The dashboard stops with a raw Streamlit error if \code{data/prism_results.csv} is missing (PRISM-TC-039). It works as a safeguard, but a friendly message would be better.
+\item 49 of 640 districts have no boundary polygon; they appear in tables but not on the map (PRISM-TC-038).
+\item Scope: the run was automated in a Linux copy of the repository; the dashboard was exercised headless with Streamlit's test runner, not in a browser.
+\end{enumerate}
+
+\clearpage
+\begin{small}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{0.85in}L{1.0in}L{2.5in}L{0.65in}L{0.5in}L{0.4in}@{}}
+\caption{Overview of the 39 test cases.}\label{tab:tcoverview}\\
+\toprule \hc{ID}&\hc{Module}&\hc{Scenario}&\hc{Type}&\hc{Priority}&\hc{Status}\\\midrule\endfirsthead
+\toprule \hc{ID}&\hc{Module}&\hc{Scenario}&\hc{Type}&\hc{Priority}&\hc{Status}\\\midrule\endhead
+\bottomrule\endfoot
+TC-001&Data preparation&Merge onto the Census spine and construct the label&Positive&High&Pass\\
+TC-002&Data preparation&District names are normalised before matching&Positive&Medium&Pass\\
+TC-003&Data preparation&State prefix stops same-named districts colliding&Negative&High&Pass\\
+TC-004&Data preparation&Manual overrides repair programme-list spellings&Positive&High&Pass\\
+TC-005&Data preparation&NFHS-5 reshaped from long to wide&Positive&High&Pass\\
+TC-006&Data preparation&No duplicate rows or columns after merging&Negative&High&Pass\\
+TC-007&Data preparation&MPI percent text is converted to numbers&Boundary&Medium&Pass\\
+TC-008&Data preparation&Missing values are measured, then imputed&Positive&High&Pass\\
+TC-009&Data preparation&Imputation uses the median and keeps the mask&Positive&High&Pass\\
+TC-010&Data preparation&Districts with no NFHS-5 row are fully imputed and never explained by NFHS-5&Negative&High&Pass\\
+TC-011&Data preparation&Counts are converted to rates&Boundary&High&Pass\\
+TC-012&Data preparation&Correlated features are pruned&Positive&High&Pass\\
+TC-013&Data preparation&Final modelling table has the expected shape and no leakage&Positive&High&Pass\\
+TC-014&Data preparation&Build stops if a join duplicates a district&Negative&High&Pass\\
+TC-015&Data preparation&Build stops if the label count changes&Negative&High&Pass\\
+TC-016&Clustering (K-Means)&K-Means groups districts without using the label&Positive&Medium&Pass\\
+TC-017&Validation&State-wise folds never share a state between training and test&Negative&High&Pass\\
+TC-018&Validation&State-wise validation must score lower than a random split&Negative&High&Pass\\
+TC-019&Classification model&Headline metrics beat the random baseline&Positive&High&Pass\\
+TC-020&Classification model&Operating point at threshold 0.35&Boundary&High&Pass\\
+TC-021&Classification model&Threshold is the highest one meeting recall $\geq$ 0.60&Boundary&Medium&Pass\\
+TC-022&Classification model&Class weights and forest settings&Positive&Medium&Pass\\
+TC-023&Classification model&Random Forest beats the simpler baselines on identical folds&Positive&High&Pass\\
+TC-024&Classification model&Score does not depend on the MPI features&Positive&Medium&Pass\\
+TC-025&Classification model&Results are reproducible&Positive&High&Pass\\
+TC-026&Classification model&Output file is complete and consistent&Positive&High&Pass\\
+TC-027&Explainability (SHAP)&Imputed values are never shown as reasons&Negative&High&Pass\\
+TC-028&Explainability (SHAP)&Reasons follow the display format and the limit of three&Boundary&Medium&Pass\\
+TC-029&Explainability (SHAP)&Known district spot check: Godda&Positive&Medium&Pass\\
+TC-030&Forecast&Forecast uses districts with two MPI rounds and the proportional model&Positive&High&Pass\\
+TC-031&Forecast&Simpler model is kept unless the flexible one is clearly better&Boundary&Medium&Pass\\
+TC-032&Forecast&Projections stay in range and uncertainty widens&Boundary&High&Pass\\
+TC-033&Forecast&Districts without MPI get no projection&Negative&Medium&Pass\\
+TC-034&Dashboard (Streamlit)&Dashboard starts without retraining the models&Positive&High&Pass\\
+TC-035&Dashboard (Streamlit)&All seven sections are present&Positive&High&Pass\\
+TC-036&Dashboard (Streamlit)&Headline figures match the model results&Positive&High&Pass\\
+TC-037&Dashboard (Streamlit)&Search in Find a district: hit and no-hit&Negative&Medium&Pass\\
+TC-038&Dashboard (Streamlit)&Map handles districts without a boundary polygon&Boundary&Low&Pass\\
+TC-039&Dashboard (Streamlit)&Missing data file stops the app visibly&Negative&Medium&Pass\\
+\end{longtable}\end{small}
+\clearpage
+\subsection*{Detailed test cases}
+\small
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-001}\quad Merge onto the Census spine and construct the label \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Census, NFHS-5 (wide), MPI and the 112-district programme list are loaded with district keys.\\
+Test data&Census 640 rows; NFHS-5 707 rows; MPI 638 rows; programme list 112 rows.\\
+Test steps&1. Left-join NFHS-5, MPI and the programme list onto the Census table.\newline 2. Count rows, NFHS-5 matches, MPI matches and positive labels.\\
+Expected result&Merged table has exactly 640 rows. 608 match NFHS-5 (32 Census districts have no NFHS-5 row). 460 match MPI (180 have no MPI row). 103 of the 112 official districts are matched and labelled 1; 9 are unmatched.\\
+Actual result&Merged rows = 640; NFHS-5 matched = 608 (32 Census districts have no NFHS-5 row); MPI matched = 460 (180 without MPI); official districts labelled 1 = 103; unmatched official = 9.\\
+Evidence&build\_results.py run; counts read from the merged DataFrame\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-002}\quad District names are normalised before matching \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Positive \quad|\quad Priority: Medium}\\
+Preconditions&norm() is available from build\_results.py.\\
+Test data&‘PURNIA ‘, ‘  Dantewada.’, ‘Kanker   (North)’, ‘Dakshin  Bastar-Dantewada’.\\
+Test steps&1. Call norm() on each input.\newline 2. Compare with the expected strings.\\
+Expected result&Lower case, punctuation removed, repeated spaces collapsed: ‘purnia’, ‘dantewada’, ‘kanker north’, ‘dakshin bastardantewada’.\\
+Actual result&norm(‘PURNIA ‘) = ‘purnia’; norm(‘  Dantewada.’) = ‘dantewada’; norm(‘Kanker   (North)’) = ‘kanker north’; norm(‘Dakshin  Bastar-Dantewada’) = ‘dakshin bastardantewada’\\
+Evidence&norm() called directly on the four inputs\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-003}\quad State prefix stops same-named districts colliding \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Negative \quad|\quad Priority: High}\\
+Preconditions&Census file loaded.\\
+Test data&District names that occur in more than one state (for example Aurangabad, Bilaspur).\\
+Test steps&1. Count normalised district names that appear in more than one state.\newline 2. Build the key with and without the state prefix.\newline 3. Check key uniqueness.\\
+Expected result&Some names repeat across states, but every state\_\_district key is unique (640 unique keys), so no false matches occur.\\
+Actual result&6 district names occur in more than one state (e.g. aurangabad (Bihar, Maharashtra), bijapur (Chhattisgarh, Karnataka), bilaspur (Chhattisgarh, Himachal Pradesh)); with the state prefix all 640 keys are unique and merged[‘dkey’] is unique = True.\\
+Evidence&Census file read; keys built with and without the state prefix\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-004}\quad Manual overrides repair programme-list spellings \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Programme list and Census keys are available.\\
+Test data&11 overrides, for example Purnea $\rightarrow$ Purnia, Dholpur $\rightarrow$ Dhaulpur, Kanker $\rightarrow$ Uttar Bastar Kanker.\\
+Test steps&1. Match the programme list without overrides.\newline 2. Apply the overrides and match again.\\
+Expected result&92 match without overrides, 103 with them (+11). The 9 districts created after Census 2011 remain unmatched and are not forced.\\
+Actual result&Without overrides 92 official districts match; with the 11 overrides 103 match (+11); 9 remain unmatched and are not forced.\\
+Evidence&Programme list matched with and without the overrides dictionary\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-005}\quad NFHS-5 reshaped from long to wide \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&India.csv loaded (one row per district and indicator).\\
+Test data&73,632 rows; 707 districts; 105 indicators.\\
+Test steps&1. Pivot with district key as index and indicator as column.\newline 2. Check shape and key uniqueness.\newline 3. Compare two sample values between long and wide form.\\
+Expected result&Wide table has 707 rows $\times$ 105 indicator columns, one row per district, and the sample values are identical.\\
+Actual result&Long table 73,632 rows $\rightarrow$ wide table 707 districts $\times$ 105 indicators; one row per district = True; two spot-checked values identical in long and wide form = True.\\
+Evidence&pivot\_table on state\_key and district\_key\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-006}\quad No duplicate rows or columns after merging \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Negative \quad|\quad Priority: High}\\
+Preconditions&All four files and the merged table are available.\\
+Test data&Keys of Census, MPI, programme list and merged table.\\
+Test steps&1. Count duplicate keys in each source.\newline 2. Count duplicate rows and duplicate column names in the merged table.\\
+Expected result&All counts are 0. The join does not multiply rows.\\
+Actual result&Duplicate keys: Census 0, MPI 0, programme list 0; merged table duplicate rows 0, duplicate column names 0. NFHS-5 long table has 73,632 rows for 707 districts after pivoting (repetition is by design).\\
+Evidence&Duplicate check on every source and on the merged table\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-007}\quad MPI percent text is converted to numbers \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Boundary \quad|\quad Priority: Medium}\\
+Preconditions&MPI columns arrive as text such as ‘12.47\%’.\\
+Test data&‘12.47\%’, ‘0\%’, ‘100\%’, ‘n/a’, empty string.\\
+Test steps&1. Strip the \% sign and convert with errors=‘coerce’.\newline 2. Check the four real MPI columns are numeric.\\
+Expected result&12.47, 0.0 and 100.0 convert correctly; ‘n/a’ and empty become NaN without an error; all four MPI columns are numeric.\\
+Actual result&‘12.47\%’ $\rightarrow$ 12.47; ‘0\%’ $\rightarrow$ 0.0; ‘100\%’ $\rightarrow$ 100.0; ‘n/a’ and empty $\rightarrow$ NaN (no crash). Raw sample ‘6.74\%’. All four MPI columns numeric in the merged table = True.\\
+Evidence&String conversion applied to the test values and to the real columns\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-008}\quad Missing values are measured, then imputed \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Merged numeric table before imputation.\\
+Test data&226 numeric columns $\times$ 640 districts.\\
+Test steps&1. Record the missingness mask.\newline 2. Fill with the column median.\newline 3. Count remaining missing cells.\\
+Expected result&4,229 of 144,640 cells (2.9\%) are missing across 109 columns before imputation; 0 remain afterwards.\\
+Actual result&Before imputation 4,229 of 144,640 numeric cells missing (2.9\%) across 109 of 226 columns; after imputation 0 missing cells remain.\\
+Evidence&missing\_mask built before fillna; remaining NaN counted afterwards\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-009}\quad Imputation uses the median and keeps the mask \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Imputation has been run.\\
+Test data&Every column that had at least one missing cell.\\
+Test steps&1. For each such column, compare the filled cells with the median of its observed cells.\newline 2. Count cells recorded in the mask.\\
+Expected result&Every filled cell equals its column median, and the mask still records 4,229 imputed cells.\\
+Actual result&In all 106 columns with gaps, every filled cell equals the median of that column’s observed values; the missingness mask still records 4,229 imputed cells.\\
+Evidence&Filled cells compared with the median of the observed cells, column by column\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-010}\quad Districts with no NFHS-5 row are fully imputed and never explained by NFHS-5 \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Negative \quad|\quad Priority: High}\\
+Preconditions&Merge and imputation mask available.\\
+Test data&The Census districts that do not match NFHS-5.\\
+Test steps&1. Find districts with no NFHS-5 match.\newline 2. Check all their NFHS-5 columns are marked imputed.\newline 3. Check none of their reasons uses an NFHS-5 feature.\\
+Expected result&32 districts have every NFHS-5 column imputed and no reason based on an NFHS-5 feature. Three of them are official districts (Haridwar, Dantewada, Dahod), so their score rests on Census features only.\\
+Actual result&32 Census districts have no NFHS-5 row; in all of them every one of the 104 NFHS-5 columns is marked imputed = True; reasons built from an NFHS-5 feature for these districts = 0. 3 of the 32 are official districts (Hardwar, Dakshin Bastar Dantewada, Dohad), so their score rests on Census features only.\\
+Evidence&Merge result and imputation mask compared for the districts with no NFHS-5 match\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-011}\quad Counts are converted to rates \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Boundary \quad|\quad Priority: High}\\
+Preconditions&Census counts are present.\\
+Test data&Thane (very large) and Dibang Valley (very small).\\
+Test steps&1. Compute Literate\_rate for both districts.\newline 2. Compare with the raw counts.\newline 3. Check all rate columns lie between 0 and 100 and raw counts are removed.\\
+Expected result&Thane 74.4\% and Dibang Valley 55.4\% (raw counts about 1,850 times apart). All rate columns are within 0-100 and the raw count columns are dropped.\\
+Actual result&Literacy rate: Thane 74.4\% (literate 8,227,161 / population 11,060,148), Dibang Valley 55.4\% (literate 4,436). Raw counts are 1,855$\times$ apart; rates are comparable. 113 rate columns lie between 0.0 and 100.0; raw count columns removed = True.\\
+Evidence&Merged table compared with raw Census values\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-012}\quad Correlated features are pruned \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&224 numeric features after rate conversion.\\
+Test data&Absolute pairwise correlation cut-off 0.90.\\
+Test steps&1. Compute the correlation matrix.\newline 2. Drop each column whose correlation with an earlier column exceeds 0.90.\newline 3. Recompute the largest remaining correlation.\\
+Expected result&107 pairs exceed 0.90; 56 columns are dropped; 168 features remain; no remaining pair exceeds 0.90.\\
+Actual result&Features before pruning 224; pairs with |r| > 0.90 = 107; columns dropped = 56; after pruning 168 features; largest remaining |r| = 0.900.\\
+Evidence&Correlation matrix recomputed before and after pruning\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-013}\quad Final modelling table has the expected shape and no leakage \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Pruning has been run.\\
+Test data&Final matrix X and label y.\\
+Test steps&1. Check the shape and source split.\newline 2. Check for missing values.\newline 3. Check the label is not a feature.\\
+Expected result&640 $\times$ 168 (Census 82, NFHS-5 82, MPI 4); no missing values; 103 positives (16.1\%) and 537 negatives; is\_aspirational is not among the features.\\
+Actual result&Final matrix 640 $\times$ 168 (Census 82, NFHS-5 82, MPI 4); no missing values = True; positives 103 (16.1\%), negatives 537; label column not among the features = True.\\
+Evidence&Shape, source split and label leakage checked on X\_pruned\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-014}\quad Build stops if a join duplicates a district \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Negative \quad|\quad Priority: High}\\
+Preconditions&A scratch copy of the repository.\\
+Test data&Census file with one district row duplicated (641 rows).\\
+Test steps&1. Append a duplicate row to the Census CSV.\newline 2. Run build\_results.py.\\
+Expected result&The build fails with an AssertionError on the row count and writes no results from the corrupted data.\\
+Actual result&Census file with one district row duplicated (641 rows) $\rightarrow$ build stopped, exit code 1, error: AssertionError: (641, 237). No results file was produced from the corrupted input.\\
+Evidence&build\_results.py executed on a corrupted copy of the repository\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-015}\quad Build stops if the label count changes \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Data preparation \quad|\quad Type: Negative \quad|\quad Priority: High}\\
+Preconditions&A scratch copy of the repository.\\
+Test data&Programme list truncated to 5 districts.\\
+Test steps&1. Cut the programme list to 5 rows.\newline 2. Run build\_results.py.\\
+Expected result&The build fails with an AssertionError because the positive count is not 103.\\
+Actual result&Programme list cut to 5 rows $\rightarrow$ positive count is not 103 $\rightarrow$ build stopped, exit code 1, error: AssertionError: 2.\\
+Evidence&build\_results.py executed on a corrupted copy of the repository\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-016}\quad K-Means groups districts without using the label \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Clustering (K-Means) \quad|\quad Type: Positive \quad|\quad Priority: Medium}\\
+Preconditions&12 clustering indicators standardised.\\
+Test data&KMeans(n\_clusters=3, n\_init=10, random\_state=42).\\
+Test steps&1. Cluster twice with the same seed.\newline 2. Count districts and official districts per group.\newline 3. Compute the silhouette score.\\
+Expected result&Group sizes 163, 193 and 284; official districts per group 46, 46 and 11 (92 of 103 in the two higher-deprivation groups). Silhouette about 0.20 (groups overlap). Both runs are identical. The label is not a clustering feature.\\
+Actual result&3 groups: sizes \{‘Tribal-majority belt’: 163, ‘Higher deprivation, mixed’: 193, ‘Lower deprivation’: 284\}; official districts per group \{‘Tribal-majority belt’: 46, ‘Higher deprivation, mixed’: 46, ‘Lower deprivation’: 11\}; 92 of 103 official districts sit in the two higher-deprivation groups. Silhouette = 0.197. Two runs with seed 42 identical = True. Label not among the 12 clustering features = True.\\
+Evidence&KMeans(n\_clusters=3, n\_init=10, random\_state=42) re-run on the standardised features\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-017}\quad State-wise folds never share a state between training and test \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Validation \quad|\quad Type: Negative \quad|\quad Priority: High}\\
+Preconditions&State is available as the group variable.\\
+Test data&GroupKFold(5) by state.\\
+Test steps&1. Build the 5 folds.\newline 2. Intersect training and test states in each fold.\newline 3. Check every district is tested once.\\
+Expected result&No state appears on both sides of any fold; every district is tested exactly once; each test fold has 128 districts.\\
+Actual result&5 folds; states shared between a training set and its test set = 0; every district tested exactly once = True; test fold sizes [128, 128, 128, 128, 128]; states per fold [6, 7, 7, 8, 7].\\
+Evidence&GroupKFold(5) splits inspected\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-018}\quad State-wise validation must score lower than a random split \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Validation \quad|\quad Type: Negative \quad|\quad Priority: High}\\
+Preconditions&Same Random Forest settings are used for both validation schemes.\\
+Test data&Random Forest, balanced, 300 trees, seed 42.\\
+Test steps&1. Score the model with GroupKFold by state.\newline 2. Score the same model with a stratified random 5-fold split.\newline 3. Compare average precision and ROC-AUC.\\
+Expected result&Random split gives AP 0.539 and ROC-AUC 0.810. State-held-out gives AP 0.397 and ROC-AUC 0.757. If the two were equal, state leakage would be present and the test fails.\\
+Actual result&Random 5-fold: AP 0.539, ROC-AUC 0.810. State-held-out: AP 0.397, ROC-AUC 0.757. Random split is higher by 0.142 AP, so state leakage in a random split is confirmed and PRISM reports the lower number.\\
+Evidence&Same Random Forest scored under both splits\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-019}\quad Headline metrics beat the random baseline \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Classification model \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Out-of-fold scores from build\_results.py.\\
+Test data&168 features; 103 positives.\\
+Test steps&1. Compute average precision and ROC-AUC on the out-of-fold scores.\newline 2. Compare AP with the prevalence.\\
+Expected result&AP 0.397 (random baseline 0.161, about 2.5 times higher) and ROC-AUC 0.757; all scores are between 0 and 1.\\
+Actual result&AP = 0.397 (random baseline 0.161, 2.5$\times$); ROC-AUC = 0.757; all risk scores between 0.013 and 0.880.\\
+Evidence&Out-of-fold scores from build\_results.py\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-020}\quad Operating point at threshold 0.35 \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Classification model \quad|\quad Type: Boundary \quad|\quad Priority: High}\\
+Preconditions&Out-of-fold scores are available. The threshold is the highest one that keeps recall at or above 0.60.\\
+Test data&Threshold 0.35; also test 0.30 and 0.40.\\
+Test steps&1. Flag districts with score at or above 0.35.\newline 2. Build the confusion matrix.\newline 3. Compute recall and precision.\newline 4. Repeat for thresholds 0.30 and 0.40.\\
+Expected result&161 districts are flagged: TP 63, FN 40, FP 98, TN 439. Recall is 61.2\% and precision is 39.1\%. At 0.30, 215 are flagged (recall 69.9\%); at 0.40, 127 are flagged (recall 50.5\%).\\
+Actual result&Threshold 0.35: flagged 161, TP 63, FN 40, FP 98, TN 439, recall 61.2\%, precision 39.1\%. Threshold 0.30: flagged 215, recall 69.9\%, precision 33.5\%. Threshold 0.40: flagged 127, recall 50.5\%, precision 40.9\%.\\
+Evidence&Confusion matrix rebuilt from the out-of-fold scores\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-021}\quad Threshold is the highest one meeting recall $\geq$ 0.60 \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Classification model \quad|\quad Type: Boundary \quad|\quad Priority: Medium}\\
+Preconditions&Precision-recall curve of the out-of-fold scores.\\
+Test data&Recall target 0.60.\\
+Test steps&1. Scan the precision-recall curve.\newline 2. Find the highest threshold with recall at or above 0.60.\newline 3. Check no higher threshold also meets it.\\
+Expected result&The chosen threshold is 0.35, recall there is 0.612, and no higher threshold keeps recall at or above 0.60.\\
+Actual result&Highest threshold keeping recall $\geq$ 0.60 is 0.350; thresholds above it with recall $\geq$ 0.60: 0; recall at the chosen point 0.612; flagged = 161.\\
+Evidence&Precision-recall curve scanned for the selection rule\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-022}\quad Class weights and forest settings \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Classification model \quad|\quad Type: Positive \quad|\quad Priority: Medium}\\
+Preconditions&Training labels available.\\
+Test data&300 trees; class\_weight balanced; seed 42.\\
+Test steps&1. Compute balanced class weights.\newline 2. Fit the forest and read its settings.\\
+Expected result&Weights 3.11 (positive) and 0.60 (negative); 300 trees; 168 input features; about 13 random features per split.\\
+Actual result&Balanced class weights: positive 3.11, negative 0.60. Forest has 300 trees, uses 168 features, about 13 random features per split (sqrt of 168); seed 42.\\
+Evidence&compute\_class\_weight and the fitted forest inspected\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-023}\quad Random Forest beats the simpler baselines on identical folds \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Classification model \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Same 5 state-held-out folds and 168 features.\\
+Test data&Logistic regression (C=0.1, balanced), gradient boosting (150 trees, depth 2).\\
+Test steps&1. Score each baseline with the same folds.\newline 2. Compare average precision.\\
+Expected result&Random Forest 0.397 > gradient boosting 0.367 > logistic regression 0.267 > random 0.161.\\
+Actual result&Same 5 state folds and 168 features: Random Forest AP 0.397; gradient boosting 0.367; logistic regression 0.267; random ranking 0.161. Forest is highest.\\
+Evidence&Baselines re-run under identical folds\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-024}\quad Score does not depend on the MPI features \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Classification model \quad|\quad Type: Positive \quad|\quad Priority: Medium}\\
+Preconditions&Same folds; MPI columns identified.\\
+Test data&Subsets: without the 4 MPI features, and MPI only.\\
+Test steps&1. Retrain on the subsets.\newline 2. Compare average precision with the full model.\\
+Expected result&Without MPI AP is 0.410 (full model 0.397); MPI alone gives 0.287. Removing MPI does not reduce performance.\\
+Actual result&Without the 4 MPI features AP = 0.410 (full model 0.397); with only the 4 MPI features AP = 0.287. Removing MPI does not reduce performance, so the score does not depend on the MPI.\\
+Evidence&Random Forest retrained on feature subsets under the same folds\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-025}\quad Results are reproducible \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Classification model \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Fresh copy of the repository.\\
+Test data&build\_results.py with seed 42.\\
+Test steps&1. Run build\_results.py in a clean copy.\newline 2. Compare the regenerated prism\_results.csv with the shipped one.\\
+Expected result&Risk scores, flags and reasons are identical for all 640 districts.\\
+Actual result&build\_results.py run again in a fresh copy (6.6 s). Risk scores identical for all 640 districts = True; flags identical = True; reasons identical = True. Maximum score difference 0.0e+00.\\
+Evidence&Shipped prism\_results.csv compared with the regenerated file\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-026}\quad Output file is complete and consistent \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Classification model \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&data/prism\_results.csv exists.\\
+Test data&640 districts, 18 columns.\\
+Test steps&1. Check the shape and duplicates.\newline 2. Check score range, flag rule and rank columns.\\
+Expected result&640 rows $\times$ 18 columns; no duplicate district; scores within 0-1; flagged equals score $\geq$ 0.35 (161 flagged); national rank is 1 to 640; state rank starts at 1 in each state.\\
+Actual result&prism\_results.csv: 640 rows $\times$ 18 columns; no duplicate state+district; risk\_score within [0, 1]; flagged = 161 and equals (score $\geq$ 0.35) for every row; national\_rank is a permutation of 1..640; state\_rank starts at 1 in every state (35 states); official = 103.\\
+Evidence&Output file validated column by column\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-027}\quad Imputed values are never shown as reasons \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Explainability (SHAP) \quad|\quad Type: Negative \quad|\quad Priority: High}\\
+Preconditions&Imputation mask is saved. Pick a district with at least one imputed feature that has a large SHAP value.\\
+Test data&All 640 districts; feature mpi\_available.\\
+Test steps&1. Take each district’s reasons and its imputation mask.\newline 2. Map each reason to its feature.\newline 3. Check whether any selected feature is imputed or is mpi\_available.\\
+Expected result&Imputed features and mpi\_available are skipped. All reasons are real (non-imputed) values, and the rule changes the top three for some districts, so the check is not trivial.\\
+Actual result&1920 reasons checked across 640 districts: reasons built from an imputed value = 0; reasons naming mpi\_available = 0. The rule changed the top-three list for 10 districts, so the test is not trivial.\\
+Evidence&Reason text mapped back to feature columns and compared with the imputation mask\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-028}\quad Reasons follow the display format and the limit of three \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Explainability (SHAP) \quad|\quad Type: Boundary \quad|\quad Priority: Medium}\\
+Preconditions&Reasons stored in prism\_results.csv.\\
+Test data&reason\_1 to reason\_3 for all 640 districts.\\
+Test steps&1. Match each reason against the pattern ‘feature: value (above/below national median x)’.\newline 2. Count reasons per district.\\
+Expected result&Every reason matches the pattern, no district has more than three, and districts with fewer than three simply have blanks (only positive contributions are shown).\\
+Actual result&Every reason follows the pattern ‘feature: value (above/below national median x)’; format violations 0; maximum reasons per district 3; districts with fewer than 3 reasons 0 (of which none at all 0), because only positive contributions are shown.\\
+Evidence&All 640 districts’ reason text parsed with a regular expression\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-029}\quad Known district spot check: Godda \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Explainability (SHAP) \quad|\quad Type: Positive \quad|\quad Priority: Medium}\\
+Preconditions&prism\_results.csv exists.\\
+Test data&District Godda (Jharkhand).\\
+Test steps&1. Look up Godda.\newline 2. Read its score, rank, flags and reasons.\\
+Expected result&Score about 0.88, national rank 2 of 640, flagged and official; reasons include graduates 2.4\% (median 4.4\%).\\
+Actual result&Godda (Jharkhand): risk score 0.88, national rank 2 of 640, flagged 1, official 1. Reasons: 1) Graduate Education (Census, \%): 2.4 (below national median 4.4); 2) LPG or PNG Households (Census, \%): 2.5 (below national median 13.4); 3) Secondary Education (Census, \%): 6.0 (below national median 10.1).\\
+Evidence&Row for Godda read from prism\_results.csv\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-030}\quad Forecast uses districts with two MPI rounds and the proportional model \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Forecast \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&prism\_results.csv and build\_forecast.py.\\
+Test data&460 districts with NFHS-4 and NFHS-5 headcount; step 4.5 years.\\
+Test steps&1. Run build\_forecast.py.\newline 2. Read the chosen model, ratio and error.\\
+Expected result&460 districts; fall ratio r about 0.58; chosen model is ‘Same proportional fall everywhere’; held-out RMSE about 4.14 points; regenerated forecast matches the shipped file.\\
+Actual result&Districts with both MPI rounds = 460 (180 of 640 excluded); step = 4.5 years; fall ratio r = 0.580; chosen model: Same proportional fall everywhere; held-out RMSE 4.14; residual SD 4.14. Regenerated forecast.csv identical to the shipped one = True.\\
+Evidence&build\_forecast.py re-run in the scratch copy\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-031}\quad Simpler model is kept unless the flexible one is clearly better \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Forecast \quad|\quad Type: Boundary \quad|\quad Priority: Medium}\\
+Preconditions&Five candidate models scored on state-held-out folds.\\
+Test data&RMSE of proportional fall and Ridge.\\
+Test steps&1. Read the RMSE table.\newline 2. Compare Ridge with the proportional model against the 1\% margin.\\
+Expected result&Ridge (4.13) is better than proportional (4.14) by less than 1\%, so the proportional model is kept. Random Forest 4.47, gradient boosting 4.89 and no-change 12.42 are worse.\\
+Actual result&RMSE: proportional fall 4.14, Ridge 4.13, Random Forest 4.47, gradient boosting 4.89, no change 12.42. Ridge is better by 0.2\% (< 1\%), so the simpler proportional model is kept.\\
+Evidence&forecast\_meta.json model table and the 1\% rule\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-032}\quad Projections stay in range and uncertainty widens \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Forecast \quad|\quad Type: Boundary \quad|\quad Priority: High}\\
+Preconditions&forecast.csv exists.\\
+Test data&Projections for 2025, 2030 and 2034 for 460 districts.\\
+Test steps&1. Check all values and ranges lie between 0 and 100.\newline 2. Check headcount does not rise over time.\newline 3. Compare range widths in 2025 and 2034.\\
+Expected result&All values within 0-100\%; headcount never rises; each value lies inside its range; ranges are wider in 2034 than in 2025. National mean 23.9, 13.8, 8.0, 4.7 and 2.7 (2016, 2020, 2025, 2030, 2034).\\
+Actual result&All projected values and ranges stay within 0-100\% = True; headcount never rises from one date to the next = True; every value sits inside its range = True. Mean range width grows from 9.4 points (2025) to 11.9 (2034); 455 districts have their 2034 lower bound clipped at 0. National mean headcount: \{‘2016’: 23.9, ‘2020’: 13.8, ‘2025’: 8.0, ‘2030’: 4.7, ‘2034’: 2.7\}.\\
+Evidence&forecast.csv validated for all 460 districts\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-033}\quad Districts without MPI get no projection \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Forecast \quad|\quad Type: Negative \quad|\quad Priority: Medium}\\
+Preconditions&mpi\_available flag and forecast.csv.\\
+Test data&The 180 districts without MPI.\\
+Test steps&1. List the districts with mpi\_available = 0.\newline 2. Check none appear in forecast.csv.\\
+Expected result&None of the 180 districts appears in the forecast; no value is invented for them.\\
+Actual result&180 districts without MPI; of them 0 appear in forecast.csv. Districts without MPI are not given an invented projection.\\
+Evidence&forecast.csv compared with the mpi\_available flag\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-034}\quad Dashboard starts without retraining the models \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Dashboard (Streamlit) \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Virtual environment is created and requirements.txt is installed. Precomputed CSV, JSON and GeoJSON files are present.\\
+Test data&Command: streamlit run app.py (from the dashboard directory).\\
+Test steps&1. Activate the virtual environment.\newline 2. Run streamlit run app.py.\newline 3. Open the local URL in a browser.\newline 4. Open each of the seven sections.\\
+Expected result&The app opens quickly without rerunning any model, and app.py does not import scikit-learn or SHAP.\\
+Actual result&App script ran headless without exceptions (exceptions: 0); first load took 1.8 s; app.py imports sklearn or shap = False, so no model is retrained at start-up; it reads the precomputed CSV/JSON/GeoJSON files.\\
+Evidence&streamlit.testing AppTest run of app.py; source inspected for model imports\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-035}\quad All seven sections are present \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Dashboard (Streamlit) \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Dashboard is running.\\
+Test data&Section names.\\
+Test steps&1. Read the tab labels.\newline 2. Open each section.\\
+Expected result&Map, Find a district, Forecast, States, District groups, How far to trust it, and Data and limits all load without an error.\\
+Actual result&Sections found: [‘Map’, ‘Find a district’, ‘Forecast’, ‘States’, ‘District groups’, ‘How far to trust it’, ‘Data and limits’]. All seven sections rendered with no exceptions.\\
+Evidence&AppTest tab labels read from the rendered app\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-036}\quad Headline figures match the model results \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Dashboard (Streamlit) \quad|\quad Type: Positive \quad|\quad Priority: High}\\
+Preconditions&Dashboard is running.\\
+Test data&prism\_meta.json values.\\
+Test steps&1. Read the headline cards.\newline 2. Compare with the metrics.\\
+Expected result&The page shows 161 flagged districts, 63 of 103 official districts caught and 39\% of flagged districts on the official list.\\
+Actual result&Headline cards in the rendered page contain ‘161’ flagged, ‘63 of 103’ official districts caught and ‘39\%’ of flagged districts on the official list = True. These match prism\_meta.json (flagged 161).\\
+Evidence&Markdown elements of the rendered app searched for the headline figures\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-037}\quad Search in Find a district: hit and no-hit \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Dashboard (Streamlit) \quad|\quad Type: Negative \quad|\quad Priority: Medium}\\
+Preconditions&Dashboard is running.\\
+Test data&Search text ‘Sahibganj’ and ‘zzzz’.\\
+Test steps&1. Type Sahibganj in the district search box.\newline 2. Replace it with zzzz.\\
+Expected result&Sahibganj returns 1 district. ‘zzzz’ returns 0 districts and no error appears.\\
+Actual result&Search ‘Sahibganj’ $\rightarrow$ caption ‘1 districts, highest risk first. Click a row to see why.’. Search ‘zzzz’ (no such district) $\rightarrow$ caption ‘0 districts, highest risk first. Click a row to see why.’ with no exception.\\
+Evidence&Text box in Find a district driven by AppTest\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-038}\quad Map handles districts without a boundary polygon \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Dashboard (Streamlit) \quad|\quad Type: Boundary \quad|\quad Priority: Low}\\
+Preconditions&districts.geojson exists.\\
+Test data&591 polygons for 640 districts.\\
+Test steps&1. Count GeoJSON features.\newline 2. Open the Map section.\\
+Expected result&591 polygons; the 49 districts without one still appear in tables, and the map loads without an error.\\
+Actual result&districts.geojson holds 591 polygons for 640 districts (49 have no polygon and appear in tables but not on the map). The Map section loaded with no exception.\\
+Evidence&GeoJSON feature count read; app run without errors\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+\begin{minipage}{\linewidth}\renewcommand{\arraystretch}{1.15}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{0.95in}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-0.95in-2\tabcolsep\relax}@{}}
+\rowcolor{hdrfill}\multicolumn{2}{@{}p{\linewidth}@{}}{\color{white}\textbf{PRISM-TC-039}\quad Missing data file stops the app visibly \hfill \textbf{PASS}}\\
+\rowcolor{rowgrey}\multicolumn{2}{@{}p{\linewidth}@{}}{Module: Dashboard (Streamlit) \quad|\quad Type: Negative \quad|\quad Priority: Medium}\\
+Preconditions&A scratch copy of the repository.\\
+Test data&data/prism\_results.csv deleted.\\
+Test steps&1. Delete the results file.\newline 2. Start the app.\\
+Expected result&The app stops with a visible error instead of showing empty or stale numbers.\\
+Actual result&With data/prism\_results.csv removed the app stops with an error instead of showing empty or stale numbers: [“str: [Errno 2] No such file or directory: ‘data/prism\_results.csv”]. It does not display a friendly message, so a user would see a Streamlit error box.\\
+Evidence&Run on a copy of the repository with the results file deleted\\
+\bottomrule\end{tabular}\end{minipage}\par\vspace{8pt}
+
+\end{document}
